@@ -1,78 +1,278 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="mr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Manager Dashboard</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #f1f5f9; color: #0f172a; padding: 20px; }
-    .topbar { max-width: 900px; margin: 0 auto 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .sound-btn { background: #1a56db; color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; }
-    .sound-btn.active { background: #059669; }
-    .grid { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-
-    .req-card {
-      background: #fff; border-radius: 14px; padding: 16px;
-      border: 1.5px solid transparent; border-left: 6px solid #f59e0b;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: background 0.25s ease, border-color 0.25s ease;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 45%, #f1f5f9 100%);
+      color: #0f172a;
+      padding: 20px;
     }
-    .req-card.accepted { border-left-color: #2563eb; }
+    .container { max-width: 1040px; margin: 0 auto; }
 
-    /* २ वेळा कॉल केल्यावर नारंगी हायलाइट */
+    .header-card {
+      background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 60%, #6d28d9 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 22px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 14px 32px rgba(67, 56, 202, 0.22);
+      margin-bottom: 18px;
+    }
+    .header-info h1 { font-size: 22px; font-weight: 800; letter-spacing: 0.2px; }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e0e7ff;
+    }
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.25);
+    }
+
+    .sound-btn {
+      background: #fff;
+      color: #312e81;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+    }
+    .sound-btn:hover { transform: translateY(-1px); }
+    .sound-btn.active { background: #10b981; color: #fff; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 680px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      border-top: 4px solid #6366f1;
+    }
+    .stat-card.pending  { border-top-color: #f59e0b; }
+    .stat-card.accepted { border-top-color: #2563eb; }
+    .stat-card.urgent   { border-top-color: #dc2626; }
+    .stat-label { font-size: 12px; font-weight: 600; color: #64748b; }
+    .stat-num { font-size: 26px; font-weight: 800; margin-top: 4px; color: #0f172a; }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .filter-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-btn.active {
+      background: #4338ca;
+      border-color: #4338ca;
+      color: #fff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 15px;
+    }
+    .req-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      border: 1.5px solid #e2e8f0;
+      border-left: 6px solid #f59e0b;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.25s ease;
+    }
+    .req-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(15, 23, 42, 0.09); }
+    .req-card.accepted { border-left-color: #2563eb; background: #f8fbff; }
+
     .req-card.repeat-2 {
       background: #fff7ed;
       border-color: #fdba74;
       border-left-color: #ea580c;
     }
-
-    /* ३ किंवा अधिक वेळा कॉल केल्यावर लाल हायलाइट + सौम्य पल्स */
     .req-card.repeat-3 {
       background: #fef2f2;
       border-color: #fca5a5;
       border-left-color: #dc2626;
       animation: urgentPulse 1.8s ease-in-out infinite;
     }
-
     @keyframes urgentPulse {
-      0%, 100% { box-shadow: 0 4px 12px rgba(220, 38, 38, 0.12); }
-      50% { box-shadow: 0 4px 20px rgba(220, 38, 38, 0.35); }
+      0%, 100% { box-shadow: 0 6px 16px rgba(220, 38, 38, 0.14); }
+      50% { box-shadow: 0 8px 24px rgba(220, 38, 38, 0.36); }
     }
 
-    .req-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
-    .table-tag { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .count-badge { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; color: #fff; }
+    .req-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .table-tag {
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .count-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      color: #fff;
+    }
     .badge-orange { background: #ea580c; }
     .badge-red { background: #dc2626; }
-    .time { font-size: 12px; color: #64748b; white-space: nowrap; }
-    .label { font-size: 15px; font-weight: 600; margin-bottom: 14px; color: #334155; }
+    .time { font-size: 12px; color: #64748b; font-weight: 600; white-space: nowrap; }
+
+    .req-body {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .req-emoji {
+      font-size: 24px;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .req-card.repeat-2 .req-emoji { background: #ffedd5; }
+    .req-card.repeat-3 .req-emoji { background: #fee2e2; }
+    .label { font-size: 15px; font-weight: 700; color: #1e293b; }
     .req-card.repeat-3 .label { color: #991b1b; }
-    .btns { display: flex; gap: 8px; }
-    .btns button { flex: 1; padding: 9px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    .btn-accept { background: #dbeafe; color: #1d4ed8; }
-    .btn-done { background: #d1fae5; color: #047857; }
-    .empty { max-width: 900px; margin: 40px auto; text-align: center; color: #64748b; font-size: 15px; }
+    .status-text { font-size: 12px; font-weight: 600; color: #64748b; margin-top: 2px; }
+
+    .btns { display: flex; gap: 9px; }
+    .btns button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btns button:active { transform: scale(0.97); }
+    .btn-accept { background: #2563eb; color: #fff; }
+    .btn-done { background: #10b981; color: #fff; }
+
+    .empty {
+      background: #fff;
+      border-radius: 20px;
+      padding: 46px 20px;
+      text-align: center;
+      color: #64748b;
+      font-size: 15px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div>
-      <h2 id="title">Live Service Requests</h2>
-      <p id="subtitle" style="font-size: 13px; color: #64748b;">Waiting for new requests...</p>
+  <div class="container">
+    <div class="header-card">
+      <div class="header-info">
+        <h1 id="title">Live Service Dashboard</h1>
+        <div class="live-pill">
+          <span class="live-dot"></span>
+          <span id="subtitle">Live connected • Waiting for requests...</span>
+        </div>
+      </div>
+      <button id="soundBtn" class="sound-btn">🔔 Enable Alert Sound</button>
     </div>
-    <button id="soundBtn" class="sound-btn">Enable Alert Sound</button>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">एकूण Active</div>
+        <div class="stat-num" id="statTotal">0</div>
+      </div>
+      <div class="stat-card pending">
+        <div class="stat-label">Pending (नवीन)</div>
+        <div class="stat-num" id="statPending">0</div>
+      </div>
+      <div class="stat-card accepted">
+        <div class="stat-label">Accepted (चालू)</div>
+        <div class="stat-num" id="statAccepted">0</div>
+      </div>
+      <div class="stat-card urgent">
+        <div class="stat-label">Urgent (2×+ कॉल)</div>
+        <div class="stat-num" id="statUrgent">0</div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">All Active</button>
+      <button class="filter-btn" data-filter="pending">Pending</button>
+      <button class="filter-btn" data-filter="accepted">Accepted</button>
+      <button class="filter-btn" data-filter="urgent">Urgent (2×+)</button>
+    </div>
+
+    <div id="requestsGrid" class="grid"></div>
+    <div id="emptyState" class="empty">✨ सध्या कोणतीही नवीन रिक्वेस्ट नाही.</div>
   </div>
 
-  <div id="requestsGrid" class="grid"></div>
-  <div id="emptyState" class="empty">No active requests right now.</div>
-
   <script type="module">
-    import { db } from "./firebase-config.js";
+    import { db, HOTEL_NAMES } from "./firebase-config.js";
     import { collection, query, where, onSnapshot, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const params = new URLSearchParams(window.location.search);
     const hotelId = (params.get("hotel") || "demo").toLowerCase();
-    document.getElementById("title").textContent = `Dashboard – ${hotelId.toUpperCase()}`;
+    const fullHotelName = HOTEL_NAMES[hotelId] || hotelId.toUpperCase();
+
+    document.getElementById("title").textContent = `${fullHotelName} – Dashboard`;
+    document.title = `${fullHotelName} – Dashboard`;
+
+    const TYPE_EMOJI = {
+      waiter: "🧑‍🍳",
+      bill: "🧾",
+      water: "💧",
+      clean: "🧹",
+      menu: "📖"
+    };
 
     let audioCtx = null;
     let soundEnabled = false;
@@ -82,7 +282,7 @@
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") await audioCtx.resume();
       soundEnabled = true;
-      soundBtn.textContent = "Alert Sound ON";
+      soundBtn.textContent = "🔊 Alert Sound ON";
       soundBtn.classList.add("active");
       playBell();
     });
@@ -104,6 +304,18 @@
         osc.stop(now + i * 0.16 + 0.45);
       });
     }
+
+    let currentFilter = "all";
+    let allActive = [];
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderCards();
+      });
+    });
 
     const grid = document.getElementById("requestsGrid");
     const emptyState = document.getElementById("emptyState");
@@ -140,18 +352,39 @@
         return tB - tA;
       });
 
-      document.getElementById("subtitle").textContent = `${active.length} active request(s)`;
-      grid.innerHTML = "";
-      emptyState.style.display = active.length === 0 ? "block" : "none";
+      allActive = active;
 
-      active.forEach((item) => {
+      const pendingCount = active.filter((i) => i.status === "pending").length;
+      const acceptedCount = active.filter((i) => i.status === "accepted").length;
+      const urgentCount = active.filter((i) => i.count >= 2).length;
+
+      document.getElementById("statTotal").textContent = active.length;
+      document.getElementById("statPending").textContent = pendingCount;
+      document.getElementById("statAccepted").textContent = acceptedCount;
+      document.getElementById("statUrgent").textContent = urgentCount;
+      document.getElementById("subtitle").textContent = `Live connected • ${active.length} active request(s)`;
+
+      renderCards();
+    });
+
+    function renderCards() {
+      const filtered = allActive.filter((item) => {
+        if (currentFilter === "pending") return item.status === "pending";
+        if (currentFilter === "accepted") return item.status === "accepted";
+        if (currentFilter === "urgent") return item.count >= 2;
+        return true;
+      });
+
+      grid.innerHTML = "";
+      emptyState.style.display = filtered.length === 0 ? "block" : "none";
+
+      filtered.forEach((item) => {
         const card = document.createElement("div");
 
         let cardClass = "req-card";
         if (item.status === "accepted") cardClass += " accepted";
         if (item.count === 2) cardClass += " repeat-2";
         else if (item.count >= 3) cardClass += " repeat-3";
-
         card.className = cardClass;
 
         const ts = item.lastCalledAt || item.createdAt;
@@ -166,12 +399,21 @@
           badgeHtml = `<span class="count-badge badge-red">${item.count}× Called</span>`;
         }
 
+        const statusText = item.status === "accepted" ? "● Accepted (स्टाफ पाठवला)" : "● Pending (प्रतीक्षेत)";
+        const emoji = TYPE_EMOJI[item.type] || "🔔";
+
         card.innerHTML = `
           <div class="req-top">
             <span class="table-tag">Table ${item.table} ${badgeHtml}</span>
             <span class="time">${timeStr}</span>
           </div>
-          <div class="label">${item.label}</div>
+          <div class="req-body">
+            <div class="req-emoji">${emoji}</div>
+            <div>
+              <div class="label">${item.label}</div>
+              <div class="status-text">${statusText}</div>
+            </div>
+          </div>
           <div class="btns">
             ${item.status === "pending" ? `<button class="btn-accept" data-id="${item.id}">Accept</button>` : ""}
             <button class="btn-done" data-id="${item.id}">Complete</button>
@@ -186,7 +428,7 @@
       grid.querySelectorAll(".btn-done").forEach((btn) => {
         btn.addEventListener("click", () => updateDoc(doc(db, "service_requests", btn.dataset.id), { status: "completed" }));
       });
-    });
+    }
   </script>
 </body>
 </html>
