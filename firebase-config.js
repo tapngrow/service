@@ -13,3 +13,9 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
+
+// नवीन क्लायंट्स (हॉटेल्स) फक्त इथे ॲड करा — दोन्ही पेजेसवर नाव आपोआप अपडेट होईल
+export const HOTEL_NAMES = {
+  shree: "श्री फॅमिली रेस्टॉरंट",
+  demo: "Demo Restaurant"
+};
