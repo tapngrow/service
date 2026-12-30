@@ -12,7 +12,7 @@
       color: #0f172a;
       padding: 20px;
     }
-    .container { max-width: 1040px; margin: 0 auto; }
+    .container { max-width: 1060px; margin: 0 auto; }
 
     .header-card {
       background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 60%, #6d28d9 100%);
@@ -27,7 +27,7 @@
       box-shadow: 0 14px 32px rgba(67, 56, 202, 0.22);
       margin-bottom: 18px;
     }
-    .header-info h1 { font-size: 22px; font-weight: 800; letter-spacing: 0.2px; }
+    .header-info h1 { font-size: 22px; font-weight: 800; }
     .live-pill {
       display: inline-flex;
       align-items: center;
@@ -54,10 +54,8 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
     }
-    .sound-btn:hover { transform: translateY(-1px); }
     .sound-btn.active { background: #10b981; color: #fff; }
 
     .stats {
@@ -80,28 +78,27 @@
     .stat-label { font-size: 12px; font-weight: 600; color: #64748b; }
     .stat-num { font-size: 26px; font-weight: 800; margin-top: 4px; color: #0f172a; }
 
-    .filters {
+    .filter-row {
       display: flex;
-      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
+      gap: 12px;
       margin-bottom: 18px;
     }
-    .filter-btn {
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-btn, .mode-btn {
       border: 1.5px solid #cbd5e1;
       background: #fff;
       color: #334155;
-      padding: 8px 15px;
+      padding: 8px 14px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    .filter-btn.active {
-      background: #4338ca;
-      border-color: #4338ca;
-      color: #fff;
-    }
+    .filter-btn.active { background: #4338ca; border-color: #4338ca; color: #fff; }
+    .mode-btn.active   { background: #0f766e; border-color: #0f766e; color: #fff; }
 
     .grid {
       display: grid;
@@ -117,14 +114,9 @@
       box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
       transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.25s ease;
     }
-    .req-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(15, 23, 42, 0.09); }
+    .req-card.is-room { border-left-color: #0d9488; }
     .req-card.accepted { border-left-color: #2563eb; background: #f8fbff; }
-
-    .req-card.repeat-2 {
-      background: #fff7ed;
-      border-color: #fdba74;
-      border-left-color: #ea580c;
-    }
+    .req-card.repeat-2 { background: #fff7ed; border-color: #fdba74; border-left-color: #ea580c; }
     .req-card.repeat-3 {
       background: #fef2f2;
       border-color: #fca5a5;
@@ -136,40 +128,19 @@
       50% { box-shadow: 0 8px 24px rgba(220, 38, 38, 0.36); }
     }
 
-    .req-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .table-tag {
-      font-size: 18px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .count-badge {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      color: #fff;
-    }
+    .req-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .table-tag { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .mode-pill { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; text-transform: uppercase; }
+    .pill-table { background: #e0e7ff; color: #3730a3; }
+    .pill-room  { background: #ccfbf1; color: #115e59; }
+    .count-badge { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; color: #fff; }
     .badge-orange { background: #ea580c; }
-    .badge-red { background: #dc2626; }
+    .badge-red    { background: #dc2626; }
     .time { font-size: 12px; color: #64748b; font-weight: 600; white-space: nowrap; }
 
-    .req-body {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .req-body { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
     .req-emoji {
-      font-size: 24px;
+      font-size: 23px;
       width: 42px;
       height: 42px;
       border-radius: 12px;
@@ -194,11 +165,9 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: opacity 0.15s ease, transform 0.1s ease;
     }
-    .btns button:active { transform: scale(0.97); }
     .btn-accept { background: #2563eb; color: #fff; }
-    .btn-done { background: #10b981; color: #fff; }
+    .btn-done   { background: #10b981; color: #fff; }
 
     .empty {
       background: #fff;
@@ -244,34 +213,52 @@
       </div>
     </div>
 
-    <div class="filters">
-      <button class="filter-btn active" data-filter="all">All Active</button>
-      <button class="filter-btn" data-filter="pending">Pending</button>
-      <button class="filter-btn" data-filter="accepted">Accepted</button>
-      <button class="filter-btn" data-filter="urgent">Urgent (2×+)</button>
+    <div class="filter-row">
+      <div class="filters" id="statusFilters">
+        <button class="filter-btn active" data-filter="all">All Active</button>
+        <button class="filter-btn" data-filter="pending">Pending</button>
+        <button class="filter-btn" data-filter="accepted">Accepted</button>
+        <button class="filter-btn" data-filter="urgent">Urgent (2×+)</button>
+      </div>
+      <div class="filters" id="modeFilters" style="display: none;">
+        <button class="mode-btn active" data-mode="all">All</button>
+        <button class="mode-btn" data-mode="table">🪑 Tables</button>
+        <button class="mode-btn" data-mode="room">🛏️ Rooms</button>
+      </div>
     </div>
 
     <div id="requestsGrid" class="grid"></div>
-    <div id="emptyState" class="empty">✨ सध्या कोणतीही नवीन रिक्वेस्ट नाही.</div>
+    <div id="emptyState" class="empty">✨ No active requests right now.</div>
   </div>
 
   <script type="module">
-    import { db, HOTEL_NAMES } from "./firebase-config.js";
+    import { db, CLIENTS } from "./firebase-config.js";
     import { collection, query, where, onSnapshot, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const params = new URLSearchParams(window.location.search);
     const hotelId = (params.get("hotel") || "demo").toLowerCase();
-    const fullHotelName = HOTEL_NAMES[hotelId] || hotelId.toUpperCase();
+    const client = CLIENTS[hotelId] || { name: hotelId.toUpperCase(), type: "table" };
 
-    document.getElementById("title").textContent = `${fullHotelName} – Dashboard`;
-    document.title = `${fullHotelName} – Dashboard`;
+    // URL वरून view=table किंवा view=room असल्यास त्यानुसार मर्यादित व्ह्यू
+    const urlView = params.get("view");
+    const lockedMode = (urlView === "table" || urlView === "room")
+      ? urlView
+      : (client.type === "table" || client.type === "room" ? client.type : null);
+
+    let currentMode = lockedMode || "all";
+    if (!lockedMode) {
+      document.getElementById("modeFilters").style.display = "flex";
+    }
+
+    const viewSuffix = lockedMode === "room" ? "Rooms" : (lockedMode === "table" ? "Tables" : "Dashboard");
+    document.getElementById("title").textContent = `${client.name} – ${viewSuffix}`;
+    document.title = `${client.name} – ${viewSuffix}`;
 
     const TYPE_EMOJI = {
-      waiter: "🧑‍🍳",
-      bill: "🧾",
-      water: "💧",
-      clean: "🧹",
-      menu: "📖"
+      waiter: "🧑‍🍳", bill: "🧾", water: "💧", clean: "🧹",
+      cutlery: "🍴", parcel: "🥡", menu: "📖",
+      housekeeping: "🧹", towels: "🧴", snacks: "☕",
+      bedding: "🛏️", maintenance: "🔧", checkout: "🧳"
     };
 
     let audioCtx = null;
@@ -317,6 +304,15 @@
       });
     });
 
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        updateStatsAndRender();
+      });
+    });
+
     const grid = document.getElementById("requestsGrid");
     const emptyState = document.getElementById("emptyState");
     let firstLoad = true;
@@ -330,9 +326,12 @@
 
       snapshot.forEach((docSnap) => {
         const data = docSnap.data();
+        const serviceMode = data.serviceMode || "table";
+        if (lockedMode && serviceMode !== lockedMode) return;
+
         const count = data.count || 1;
         if (data.status === "pending" || data.status === "accepted") {
-          active.push({ id: docSnap.id, ...data, count });
+          active.push({ id: docSnap.id, ...data, serviceMode, count });
           const prevCount = knownCounts.get(docSnap.id) || 0;
           if (!firstLoad && (prevCount === 0 || count > prevCount)) {
             shouldAlert = true;
@@ -353,22 +352,27 @@
       });
 
       allActive = active;
-
-      const pendingCount = active.filter((i) => i.status === "pending").length;
-      const acceptedCount = active.filter((i) => i.status === "accepted").length;
-      const urgentCount = active.filter((i) => i.count >= 2).length;
-
-      document.getElementById("statTotal").textContent = active.length;
-      document.getElementById("statPending").textContent = pendingCount;
-      document.getElementById("statAccepted").textContent = acceptedCount;
-      document.getElementById("statUrgent").textContent = urgentCount;
-      document.getElementById("subtitle").textContent = `Live connected • ${active.length} active request(s)`;
-
-      renderCards();
+      updateStatsAndRender();
     });
 
+    function getModeScopedItems() {
+      if (currentMode === "all") return allActive;
+      return allActive.filter((item) => item.serviceMode === currentMode);
+    }
+
+    function updateStatsAndRender() {
+      const scoped = getModeScopedItems();
+      document.getElementById("statTotal").textContent = scoped.length;
+      document.getElementById("statPending").textContent = scoped.filter((i) => i.status === "pending").length;
+      document.getElementById("statAccepted").textContent = scoped.filter((i) => i.status === "accepted").length;
+      document.getElementById("statUrgent").textContent = scoped.filter((i) => i.count >= 2).length;
+      document.getElementById("subtitle").textContent = `Live connected • ${scoped.length} active request(s)`;
+      renderCards();
+    }
+
     function renderCards() {
-      const filtered = allActive.filter((item) => {
+      const scoped = getModeScopedItems();
+      const filtered = scoped.filter((item) => {
         if (currentFilter === "pending") return item.status === "pending";
         if (currentFilter === "accepted") return item.status === "accepted";
         if (currentFilter === "urgent") return item.count >= 2;
@@ -380,8 +384,9 @@
 
       filtered.forEach((item) => {
         const card = document.createElement("div");
+        const isRoom = item.serviceMode === "room";
 
-        let cardClass = "req-card";
+        let cardClass = `req-card${isRoom ? " is-room" : ""}`;
         if (item.status === "accepted") cardClass += " accepted";
         if (item.count === 2) cardClass += " repeat-2";
         else if (item.count >= 3) cardClass += " repeat-3";
@@ -393,18 +398,19 @@
           : "Just now";
 
         let badgeHtml = "";
-        if (item.count === 2) {
-          badgeHtml = `<span class="count-badge badge-orange">2× Called</span>`;
-        } else if (item.count >= 3) {
-          badgeHtml = `<span class="count-badge badge-red">${item.count}× Called</span>`;
-        }
+        if (item.count === 2) badgeHtml = `<span class="count-badge badge-orange">2× Called</span>`;
+        else if (item.count >= 3) badgeHtml = `<span class="count-badge badge-red">${item.count}× Called</span>`;
 
+        const unitText = item.unitLabel || (isRoom ? `Room ${item.table}` : `Table ${item.table}`);
+        const modePill = (!lockedMode)
+          ? `<span class="mode-pill ${isRoom ? "pill-room" : "pill-table"}">${isRoom ? "Room" : "Table"}</span>`
+          : "";
         const statusText = item.status === "accepted" ? "● Accepted (स्टाफ पाठवला)" : "● Pending (प्रतीक्षेत)";
         const emoji = TYPE_EMOJI[item.type] || "🔔";
 
         card.innerHTML = `
           <div class="req-top">
-            <span class="table-tag">Table ${item.table} ${badgeHtml}</span>
+            <span class="table-tag">${unitText} ${modePill} ${badgeHtml}</span>
             <span class="time">${timeStr}</span>
           </div>
           <div class="req-body">
