@@ -11,12 +11,42 @@
     .sound-btn { background: #1a56db; color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; }
     .sound-btn.active { background: #059669; }
     .grid { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-    .req-card { background: #fff; border-radius: 14px; padding: 16px; border-left: 5px solid #f59e0b; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+
+    .req-card {
+      background: #fff; border-radius: 14px; padding: 16px;
+      border: 1.5px solid transparent; border-left: 6px solid #f59e0b;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: background 0.25s ease, border-color 0.25s ease;
+    }
     .req-card.accepted { border-left-color: #2563eb; }
-    .req-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .table-tag { font-size: 18px; font-weight: 700; }
-    .time { font-size: 12px; color: #64748b; }
+
+    /* २ वेळा कॉल केल्यावर नारंगी हायलाइट */
+    .req-card.repeat-2 {
+      background: #fff7ed;
+      border-color: #fdba74;
+      border-left-color: #ea580c;
+    }
+
+    /* ३ किंवा अधिक वेळा कॉल केल्यावर लाल हायलाइट + सौम्य पल्स */
+    .req-card.repeat-3 {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      border-left-color: #dc2626;
+      animation: urgentPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes urgentPulse {
+      0%, 100% { box-shadow: 0 4px 12px rgba(220, 38, 38, 0.12); }
+      50% { box-shadow: 0 4px 20px rgba(220, 38, 38, 0.35); }
+    }
+
+    .req-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
+    .table-tag { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .count-badge { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; color: #fff; }
+    .badge-orange { background: #ea580c; }
+    .badge-red { background: #dc2626; }
+    .time { font-size: 12px; color: #64748b; white-space: nowrap; }
     .label { font-size: 15px; font-weight: 600; margin-bottom: 14px; color: #334155; }
+    .req-card.repeat-3 .label { color: #991b1b; }
     .btns { display: flex; gap: 8px; }
     .btns button { flex: 1; padding: 9px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
     .btn-accept { background: #dbeafe; color: #1d4ed8; }
@@ -44,60 +74,71 @@
     const hotelId = (params.get("hotel") || "demo").toLowerCase();
     document.getElementById("title").textContent = `Dashboard – ${hotelId.toUpperCase()}`;
 
-    // Web Audio API Alert Sound (No MP3 file needed)
     let audioCtx = null;
     let soundEnabled = false;
     const soundBtn = document.getElementById("soundBtn");
 
-    soundBtn.addEventListener("click", () => {
+    soundBtn.addEventListener("click", async () => {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") await audioCtx.resume();
       soundEnabled = true;
       soundBtn.textContent = "Alert Sound ON";
       soundBtn.classList.add("active");
       playBell();
     });
 
-    function playBell() {
+    async function playBell() {
       if (!soundEnabled || !audioCtx) return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.6);
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+      const now = audioCtx.currentTime;
+      [880, 1174].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.16);
+        gain.gain.setValueAtTime(0.35, now + i * 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.16);
+        osc.stop(now + i * 0.16 + 0.45);
+      });
     }
 
     const grid = document.getElementById("requestsGrid");
     const emptyState = document.getElementById("emptyState");
     let firstLoad = true;
-    const knownIds = new Set();
+    const knownCounts = new Map();
 
     const q = query(collection(db, "service_requests"), where("hotelId", "==", hotelId));
 
     onSnapshot(q, (snapshot) => {
       const active = [];
-      let hasNewPending = false;
+      let shouldAlert = false;
 
       snapshot.forEach((docSnap) => {
         const data = docSnap.data();
+        const count = data.count || 1;
         if (data.status === "pending" || data.status === "accepted") {
-          active.push({ id: docSnap.id, ...data });
-          if (!firstLoad && data.status === "pending" && !knownIds.has(docSnap.id)) {
-            hasNewPending = true;
+          active.push({ id: docSnap.id, ...data, count });
+          const prevCount = knownCounts.get(docSnap.id) || 0;
+          if (!firstLoad && (prevCount === 0 || count > prevCount)) {
+            shouldAlert = true;
           }
-          knownIds.add(docSnap.id);
+          knownCounts.set(docSnap.id, count);
+        } else {
+          knownCounts.delete(docSnap.id);
         }
       });
 
-      if (hasNewPending) playBell();
+      if (shouldAlert) playBell();
       firstLoad = false;
 
-      // Sort newest first
-      active.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      active.sort((a, b) => {
+        const tA = a.lastCalledAt?.seconds || a.createdAt?.seconds || 0;
+        const tB = b.lastCalledAt?.seconds || b.createdAt?.seconds || 0;
+        return tB - tA;
+      });
 
       document.getElementById("subtitle").textContent = `${active.length} active request(s)`;
       grid.innerHTML = "";
@@ -105,14 +146,29 @@
 
       active.forEach((item) => {
         const card = document.createElement("div");
-        card.className = `req-card ${item.status === "accepted" ? "accepted" : ""}`;
-        const timeStr = item.createdAt
-          ? new Date(item.createdAt.seconds * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+
+        let cardClass = "req-card";
+        if (item.status === "accepted") cardClass += " accepted";
+        if (item.count === 2) cardClass += " repeat-2";
+        else if (item.count >= 3) cardClass += " repeat-3";
+
+        card.className = cardClass;
+
+        const ts = item.lastCalledAt || item.createdAt;
+        const timeStr = ts
+          ? new Date(ts.seconds * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
           : "Just now";
+
+        let badgeHtml = "";
+        if (item.count === 2) {
+          badgeHtml = `<span class="count-badge badge-orange">2× Called</span>`;
+        } else if (item.count >= 3) {
+          badgeHtml = `<span class="count-badge badge-red">${item.count}× Called</span>`;
+        }
 
         card.innerHTML = `
           <div class="req-top">
-            <span class="table-tag">Table ${item.table}</span>
+            <span class="table-tag">Table ${item.table} ${badgeHtml}</span>
             <span class="time">${timeStr}</span>
           </div>
           <div class="label">${item.label}</div>
