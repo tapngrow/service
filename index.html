@@ -14,10 +14,13 @@
       padding: 18px;
       background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
     }
+    body.room-theme {
+      background: linear-gradient(135deg, #0f766e 0%, #0284c7 55%, #1d4ed8 100%);
+    }
     .card {
       background: rgba(255, 255, 255, 0.96);
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       border-radius: 26px;
       overflow: hidden;
       box-shadow: 0 24px 55px rgba(15, 23, 42, 0.28);
@@ -25,92 +28,89 @@
     .hero {
       background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 100%);
       color: #fff;
-      padding: 26px 22px 22px;
+      padding: 24px 22px 20px;
       text-align: center;
-      position: relative;
     }
-    .hero h1 {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-      line-height: 1.3;
+    body.room-theme .hero {
+      background: linear-gradient(135deg, #134e4a 0%, #0369a1 100%);
     }
-    .hero p {
-      font-size: 13px;
-      color: #c7d2fe;
-      margin-top: 6px;
-    }
-    .table-badge {
+    .hero h1 { font-size: 22px; font-weight: 800; line-height: 1.3; }
+    .hero p { font-size: 13px; color: #dbeafe; margin-top: 6px; }
+    .unit-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-top: 14px;
+      margin-top: 12px;
       padding: 7px 16px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.28);
       font-size: 14px;
       font-weight: 700;
-      backdrop-filter: blur(6px);
     }
-    .body { padding: 20px; }
+    .body { padding: 18px; }
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 13px;
+      gap: 12px;
     }
     button.action-btn {
       border: none;
       border-radius: 18px;
-      padding: 18px 12px;
-      font-size: 14px;
+      padding: 16px 10px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       color: #0f172a;
       transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
       box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
+      text-align: center;
+      line-height: 1.25;
     }
     button.action-btn:active { transform: scale(0.95); }
     button.action-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12); }
     button.action-btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
-
+    button.action-btn.full {
+      grid-column: span 2;
+      flex-direction: row;
+      justify-content: center;
+      padding: 14px 16px;
+    }
     .icon-wrap {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
+      font-size: 24px;
       background: rgba(255, 255, 255, 0.85);
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+      flex-shrink: 0;
     }
+    button.action-btn.full .icon-wrap { width: 40px; height: 40px; font-size: 20px; }
 
-    .btn-waiter { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1e3a8a; }
-    .btn-bill   { background: linear-gradient(135deg, #dcfce7, #bbf7d0); color: #14532d; }
-    .btn-water  { background: linear-gradient(135deg, #e0f2fe, #bae6fd); color: #0c4a6e; }
-    .btn-clean  { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #78350f; }
-    .btn-menu   { background: linear-gradient(135deg, #f3e8ff, #e9d5ff); color: #581c87; grid-column: span 2; flex-direction: row; justify-content: center; padding: 15px 16px; }
-    .btn-menu .icon-wrap { width: 42px; height: 42px; font-size: 22px; }
+    .tone-blue   { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1e3a8a; }
+    .tone-green  { background: linear-gradient(135deg, #dcfce7, #bbf7d0); color: #14532d; }
+    .tone-sky    { background: linear-gradient(135deg, #e0f2fe, #bae6fd); color: #0c4a6e; }
+    .tone-amber  { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #78350f; }
+    .tone-purple { background: linear-gradient(135deg, #f3e8ff, #e9d5ff); color: #581c87; }
+    .tone-rose   { background: linear-gradient(135deg, #ffe4e6, #fecdd3); color: #881337; }
+    .tone-teal   { background: linear-gradient(135deg, #ccfbf1, #99f6e4); color: #134e4a; }
 
     .status-box {
-      margin-top: 18px;
-      padding: 14px 16px;
-      border-radius: 16px;
-      font-size: 14px;
+      margin-top: 16px;
+      padding: 13px 15px;
+      border-radius: 15px;
+      font-size: 13.5px;
       font-weight: 600;
       text-align: center;
       display: none;
       line-height: 1.4;
-      animation: fadeIn 0.25s ease;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
     }
     .status-pending   { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; }
     .status-accepted  { background: #eff6ff; border: 1.5px solid #60a5fa; color: #1e40af; }
@@ -124,40 +124,19 @@
       font-weight: 600;
     }
     .footer span { color: #4f46e5; }
+    body.room-theme .footer span { color: #0369a1; }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="hero">
       <h1 id="hotelName">Welcome</h1>
-      <p>टॅप करा आणि त्वरित सेवा मिळवा</p>
-      <div class="table-badge" id="tableBadge">🪑 Table 1</div>
+      <p id="heroSub">टॅप करा आणि त्वरित सेवा मिळवा</p>
+      <div class="unit-badge" id="unitBadge">Table 1</div>
     </div>
 
     <div class="body">
-      <div class="grid">
-        <button class="action-btn btn-waiter" data-type="waiter" data-label="Call Waiter">
-          <div class="icon-wrap">🧑‍🍳</div>
-          <span>Call Waiter</span>
-        </button>
-        <button class="action-btn btn-bill" data-type="bill" data-label="Request Bill">
-          <div class="icon-wrap">🧾</div>
-          <span>Request Bill</span>
-        </button>
-        <button class="action-btn btn-water" data-type="water" data-label="Drinking Water">
-          <div class="icon-wrap">💧</div>
-          <span>Need Water</span>
-        </button>
-        <button class="action-btn btn-clean" data-type="clean" data-label="Clean Table">
-          <div class="icon-wrap">🧹</div>
-          <span>Clean Table</span>
-        </button>
-        <button class="action-btn btn-menu" data-type="menu" data-label="Need Menu">
-          <div class="icon-wrap">📖</div>
-          <span>Need Physical Menu</span>
-        </button>
-      </div>
-
+      <div class="grid" id="servicesGrid"></div>
       <div id="statusBox" class="status-box"></div>
     </div>
 
@@ -165,7 +144,7 @@
   </div>
 
   <script type="module">
-    import { db, HOTEL_NAMES } from "./firebase-config.js";
+    import { db, CLIENTS } from "./firebase-config.js";
     import {
       collection, addDoc, doc, onSnapshot, serverTimestamp,
       query, where, getDocs, updateDoc
@@ -173,12 +152,59 @@
 
     const params = new URLSearchParams(window.location.search);
     const hotelId = (params.get("hotel") || "demo").toLowerCase();
-    const tableNo = params.get("table") || "1";
+    const client = CLIENTS[hotelId] || { name: hotelId.toUpperCase(), type: "table" };
 
-    const fullHotelName = HOTEL_NAMES[hotelId] || hotelId.toUpperCase();
-    document.getElementById("hotelName").textContent = fullHotelName;
-    document.getElementById("tableBadge").textContent = `🪑 Table ${tableNo}`;
-    document.title = `${fullHotelName} – Table ${tableNo}`;
+    // URL वरून किंवा client.type वरून मोड ठरवणे
+    const urlMode = params.get("mode");
+    const hasRoomParam = params.has("room");
+    const isRoomMode = urlMode === "room" || hasRoomParam || client.type === "room";
+    const serviceMode = isRoomMode ? "room" : "table";
+
+    const unitNo = isRoomMode
+      ? (params.get("room") || params.get("table") || "101")
+      : (params.get("table") || "1");
+    const unitLabel = isRoomMode ? `Room ${unitNo}` : `Table ${unitNo}`;
+
+    if (isRoomMode) document.body.classList.add("room-theme");
+
+    document.getElementById("hotelName").textContent = client.name;
+    document.getElementById("heroSub").textContent = isRoomMode
+      ? "रूम सर्व्हिससाठी खालील ऑप्शन निवडा"
+      : "टॅप करा आणि त्वरित सेवा मिळवा";
+    document.getElementById("unitBadge").textContent = `${isRoomMode ? "🛏️" : "🪑"} ${unitLabel}`;
+    document.title = `${client.name} – ${unitLabel}`;
+
+    const TABLE_SERVICES = [
+      { type: "waiter",  label: "Call Waiter",            emoji: "🧑‍🍳", tone: "tone-blue" },
+      { type: "bill",    label: "Request Bill",           emoji: "🧾",   tone: "tone-green" },
+      { type: "water",   label: "Need Water",             emoji: "💧",   tone: "tone-sky" },
+      { type: "clean",   label: "Clean Table",            emoji: "🧹",   tone: "tone-amber" },
+      { type: "cutlery", label: "Tissue / Cutlery",       emoji: "🍴",   tone: "tone-rose" },
+      { type: "parcel",  label: "Pack Leftovers",         emoji: "🥡",   tone: "tone-teal" },
+      { type: "menu",    label: "Need Physical Menu",     emoji: "📖",   tone: "tone-purple", full: true }
+    ];
+
+    const ROOM_SERVICES = [
+      { type: "housekeeping", label: "Room Cleaning",         emoji: "🧹", tone: "tone-teal" },
+      { type: "water",        label: "Water Bottle",          emoji: "💧", tone: "tone-sky" },
+      { type: "towels",       label: "Towels / Toiletries",   emoji: "🧴", tone: "tone-blue" },
+      { type: "snacks",       label: "Snacks / Room Service", emoji: "☕", tone: "tone-amber" },
+      { type: "bedding",      label: "Extra Pillow / Blanket",emoji: "🛏️", tone: "tone-purple" },
+      { type: "maintenance",  label: "AC / TV / Wi-Fi Help",  emoji: "🔧", tone: "tone-rose" },
+      { type: "checkout",     label: "Luggage / Check-out",   emoji: "🧳", tone: "tone-green", full: true }
+    ];
+
+    const services = isRoomMode ? ROOM_SERVICES : TABLE_SERVICES;
+    const grid = document.getElementById("servicesGrid");
+
+    services.forEach((svc) => {
+      const btn = document.createElement("button");
+      btn.className = `action-btn ${svc.tone}${svc.full ? " full" : ""}`;
+      btn.dataset.type = svc.type;
+      btn.dataset.label = svc.label;
+      btn.innerHTML = `<div class="icon-wrap">${svc.emoji}</div><span>${svc.label}</span>`;
+      grid.appendChild(btn);
+    });
 
     const statusBox = document.getElementById("statusBox");
     let unsubscribeStatus = null;
@@ -207,7 +233,7 @@
       });
     }
 
-    document.querySelectorAll(".action-btn").forEach((btn) => {
+    grid.querySelectorAll(".action-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const type = btn.dataset.type;
         const label = btn.dataset.label;
@@ -219,7 +245,7 @@
           const q = query(
             collection(db, "service_requests"),
             where("hotelId", "==", hotelId),
-            where("table", "==", tableNo),
+            where("table", "==", unitNo),
             where("type", "==", type)
           );
           const snap = await getDocs(q);
@@ -229,7 +255,8 @@
 
           snap.forEach((d) => {
             const data = d.data();
-            if (data.status === "pending" || data.status === "accepted") {
+            const docMode = data.serviceMode || "table";
+            if (docMode === serviceMode && (data.status === "pending" || data.status === "accepted")) {
               existingDocId = d.id;
               existingCount = data.count || 1;
             }
@@ -244,7 +271,9 @@
           } else {
             const docRef = await addDoc(collection(db, "service_requests"), {
               hotelId,
-              table: tableNo,
+              serviceMode,
+              table: unitNo,
+              unitLabel,
               type,
               label,
               status: "pending",
