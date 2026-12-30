@@ -1,63 +1,171 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="mr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Call for Service</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #f4f6f8; color: #1a1a1a; min-height: 100vh; display: flex; justify-content: center; padding: 20px; }
-    .card { background: #fff; width: 100%; max-width: 420px; border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
-    .header { text-align: center; margin-bottom: 20px; }
-    .badge { display: inline-block; background: #e8f0fe; color: #1a56db; padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; margin-top: 8px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    button.action-btn {
-      border: 1.5px solid #e5e7eb; background: #fff; border-radius: 14px; padding: 18px 12px;
-      font-size: 15px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column;
-      align-items: center; gap: 8px; transition: all 0.15s ease;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
     }
-    button.action-btn:hover, button.action-btn:active { border-color: #1a56db; background: #f0f5ff; transform: scale(0.98); }
-    button.action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .emoji { font-size: 28px; }
-    .full { grid-column: span 2; }
-    .status-box { margin-top: 20px; padding: 14px; border-radius: 12px; background: #f9fafb; border: 1px solid #e5e7eb; font-size: 14px; text-align: center; display: none; }
-    .status-pending { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
-    .status-accepted { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
-    .status-completed { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
-    .footer { text-align: center; margin-top: 20px; font-size: 12px; color: #6b7280; }
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      width: 100%;
+      max-width: 430px;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 24px 55px rgba(15, 23, 42, 0.28);
+    }
+    .hero {
+      background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 100%);
+      color: #fff;
+      padding: 26px 22px 22px;
+      text-align: center;
+      position: relative;
+    }
+    .hero h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      line-height: 1.3;
+    }
+    .hero p {
+      font-size: 13px;
+      color: #c7d2fe;
+      margin-top: 6px;
+    }
+    .table-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 14px;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+    .body { padding: 20px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+    }
+    button.action-btn {
+      border: none;
+      border-radius: 18px;
+      padding: 18px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      color: #0f172a;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
+    }
+    button.action-btn:active { transform: scale(0.95); }
+    button.action-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12); }
+    button.action-btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+    .icon-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .btn-waiter { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1e3a8a; }
+    .btn-bill   { background: linear-gradient(135deg, #dcfce7, #bbf7d0); color: #14532d; }
+    .btn-water  { background: linear-gradient(135deg, #e0f2fe, #bae6fd); color: #0c4a6e; }
+    .btn-clean  { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #78350f; }
+    .btn-menu   { background: linear-gradient(135deg, #f3e8ff, #e9d5ff); color: #581c87; grid-column: span 2; flex-direction: row; justify-content: center; padding: 15px 16px; }
+    .btn-menu .icon-wrap { width: 42px; height: 42px; font-size: 22px; }
+
+    .status-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+      line-height: 1.4;
+      animation: fadeIn 0.25s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .status-pending   { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; }
+    .status-accepted  { background: #eff6ff; border: 1.5px solid #60a5fa; color: #1e40af; }
+    .status-completed { background: #ecfdf5; border: 1.5px solid #34d399; color: #065f46; }
+
+    .footer {
+      text-align: center;
+      padding: 0 20px 18px;
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .footer span { color: #4f46e5; }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="header">
-      <h2 id="hotelName">Welcome</h2>
-      <div class="badge" id="tableBadge">Table 1</div>
+    <div class="hero">
+      <h1 id="hotelName">Welcome</h1>
+      <p>टॅप करा आणि त्वरित सेवा मिळवा</p>
+      <div class="table-badge" id="tableBadge">🪑 Table 1</div>
     </div>
 
-    <div class="grid">
-      <button class="action-btn" data-type="waiter" data-label="Call Waiter">
-        <span class="emoji">🧑‍🍳</span><span>Call Waiter</span>
-      </button>
-      <button class="action-btn" data-type="bill" data-label="Request Bill">
-        <span class="emoji">🧾</span><span>Request Bill</span>
-      </button>
-      <button class="action-btn" data-type="water" data-label="Drinking Water">
-        <span class="emoji">💧</span><span>Need Water</span>
-      </button>
-      <button class="action-btn" data-type="clean" data-label="Clean Table">
-        <span class="emoji">🧹</span><span>Clean Table</span>
-      </button>
-      <button class="action-btn full" data-type="menu" data-label="Need Menu">
-        <span class="emoji">📖</span><span>Need Physical Menu</span>
-      </button>
+    <div class="body">
+      <div class="grid">
+        <button class="action-btn btn-waiter" data-type="waiter" data-label="Call Waiter">
+          <div class="icon-wrap">🧑‍🍳</div>
+          <span>Call Waiter</span>
+        </button>
+        <button class="action-btn btn-bill" data-type="bill" data-label="Request Bill">
+          <div class="icon-wrap">🧾</div>
+          <span>Request Bill</span>
+        </button>
+        <button class="action-btn btn-water" data-type="water" data-label="Drinking Water">
+          <div class="icon-wrap">💧</div>
+          <span>Need Water</span>
+        </button>
+        <button class="action-btn btn-clean" data-type="clean" data-label="Clean Table">
+          <div class="icon-wrap">🧹</div>
+          <span>Clean Table</span>
+        </button>
+        <button class="action-btn btn-menu" data-type="menu" data-label="Need Menu">
+          <div class="icon-wrap">📖</div>
+          <span>Need Physical Menu</span>
+        </button>
+      </div>
+
+      <div id="statusBox" class="status-box"></div>
     </div>
 
-    <div id="statusBox" class="status-box"></div>
-    <div class="footer">Powered by Tap N Grow</div>
+    <div class="footer">Powered by <span>Tap N Grow</span></div>
   </div>
 
   <script type="module">
-    import { db } from "./firebase-config.js";
+    import { db, HOTEL_NAMES } from "./firebase-config.js";
     import {
       collection, addDoc, doc, onSnapshot, serverTimestamp,
       query, where, getDocs, updateDoc
@@ -67,14 +175,10 @@
     const hotelId = (params.get("hotel") || "demo").toLowerCase();
     const tableNo = params.get("table") || "1";
 
-    // Hotel display names (नवीन हॉटेल्स इथे ॲड करू शकता)
-    const HOTEL_NAMES = {
-      shree: "Shree Family Restaurant",
-      demo: "Demo Restaurant"
-    };
-
-    document.getElementById("hotelName").textContent = HOTEL_NAMES[hotelId] || hotelId.toUpperCase();
-    document.getElementById("tableBadge").textContent = `Table ${tableNo}`;
+    const fullHotelName = HOTEL_NAMES[hotelId] || hotelId.toUpperCase();
+    document.getElementById("hotelName").textContent = fullHotelName;
+    document.getElementById("tableBadge").textContent = `🪑 Table ${tableNo}`;
+    document.title = `${fullHotelName} – Table ${tableNo}`;
 
     const statusBox = document.getElementById("statusBox");
     let unsubscribeStatus = null;
@@ -91,14 +195,14 @@
         if (!snap.exists()) return;
         const data = snap.data();
         const times = data.count || 1;
-        const countText = times > 1 ? ` (${times} times)` : "";
+        const countText = times > 1 ? ` (${times} वेळा)` : "";
 
         if (data.status === "pending") {
-          showStatus(`Request sent: ${label}${countText}. Waiting for staff...`, "status-pending");
+          showStatus(`⏳ "${label}" रिक्वेस्ट पाठवली आहे${countText}. स्टाफची प्रतीक्षा आहे...`, "status-pending");
         } else if (data.status === "accepted") {
-          showStatus(`Staff is on the way for: ${label}${countText}!`, "status-accepted");
+          showStatus(`✅ स्टाफ येत आहे: ${label}${countText}!`, "status-accepted");
         } else if (data.status === "completed") {
-          showStatus(`Done! Your "${label}" request is completed.`, "status-completed");
+          showStatus(`🎉 पूर्ण झाले! तुमची "${label}" रिक्वेस्ट कम्प्लीट झाली.`, "status-completed");
         }
       });
     }
@@ -109,10 +213,9 @@
         const label = btn.dataset.label;
 
         btn.disabled = true;
-        showStatus(`Sending "${label}" request...`, "status-pending");
+        showStatus(`⏳ "${label}" रिक्वेस्ट पाठवत आहे...`, "status-pending");
 
         try {
-          // त्याच hotel, table आणि type ची आधीची active रिक्वेस्ट आहे का ते तपासणे
           const q = query(
             collection(db, "service_requests"),
             where("hotelId", "==", hotelId),
@@ -133,14 +236,12 @@
           });
 
           if (existingDocId) {
-            // आधीच active असल्यास नवीन कार्ड न बनवता count +1 करणे
             await updateDoc(doc(db, "service_requests", existingDocId), {
               count: existingCount + 1,
               lastCalledAt: serverTimestamp()
             });
             watchRequest(existingDocId, label);
           } else {
-            // नवीन रिक्वेस्ट तयार करणे
             const docRef = await addDoc(collection(db, "service_requests"), {
               hotelId,
               table: tableNo,
@@ -155,7 +256,7 @@
           }
         } catch (err) {
           console.error("Request error:", err);
-          showStatus("Error sending request. Please try again.", "status-pending");
+          showStatus("❌ रिक्वेस्ट पाठवताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा.", "status-pending");
         } finally {
           setTimeout(() => { btn.disabled = false; }, 2000);
         }
