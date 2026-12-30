@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manager Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; padding: 20px; }
+    .topbar { max-width: 900px; margin: 0 auto 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .sound-btn { background: #1a56db; color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    .sound-btn.active { background: #059669; }
+    .grid { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .req-card { background: #fff; border-radius: 14px; padding: 16px; border-left: 5px solid #f59e0b; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .req-card.accepted { border-left-color: #2563eb; }
+    .req-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .table-tag { font-size: 18px; font-weight: 700; }
+    .time { font-size: 12px; color: #64748b; }
+    .label { font-size: 15px; font-weight: 600; margin-bottom: 14px; color: #334155; }
+    .btns { display: flex; gap: 8px; }
+    .btns button { flex: 1; padding: 9px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .btn-accept { background: #dbeafe; color: #1d4ed8; }
+    .btn-done { background: #d1fae5; color: #047857; }
+    .empty { max-width: 900px; margin: 40px auto; text-align: center; color: #64748b; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h2 id="title">Live Service Requests</h2>
+      <p id="subtitle" style="font-size: 13px; color: #64748b;">Waiting for new requests...</p>
+    </div>
+    <button id="soundBtn" class="sound-btn">Enable Alert Sound</button>
+  </div>
+
+  <div id="requestsGrid" class="grid"></div>
+  <div id="emptyState" class="empty">No active requests right now.</div>
+
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import { collection, query, where, onSnapshot, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const params = new URLSearchParams(window.location.search);
+    const hotelId = (params.get("hotel") || "demo").toLowerCase();
+    document.getElementById("title").textContent = `Dashboard – ${hotelId.toUpperCase()}`;
+
+    // Web Audio API Alert Sound (No MP3 file needed)
+    let audioCtx = null;
+    let soundEnabled = false;
+    const soundBtn = document.getElementById("soundBtn");
+
+    soundBtn.addEventListener("click", () => {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      soundEnabled = true;
+      soundBtn.textContent = "Alert Sound ON";
+      soundBtn.classList.add("active");
+      playBell();
+    });
+
+    function playBell() {
+      if (!soundEnabled || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.6);
+    }
+
+    const grid = document.getElementById("requestsGrid");
+    const emptyState = document.getElementById("emptyState");
+    let firstLoad = true;
+    const knownIds = new Set();
+
+    const q = query(collection(db, "service_requests"), where("hotelId", "==", hotelId));
+
+    onSnapshot(q, (snapshot) => {
+      const active = [];
+      let hasNewPending = false;
+
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        if (data.status === "pending" || data.status === "accepted") {
+          active.push({ id: docSnap.id, ...data });
+          if (!firstLoad && data.status === "pending" && !knownIds.has(docSnap.id)) {
+            hasNewPending = true;
+          }
+          knownIds.add(docSnap.id);
+        }
+      });
+
+      if (hasNewPending) playBell();
+      firstLoad = false;
+
+      // Sort newest first
+      active.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+      document.getElementById("subtitle").textContent = `${active.length} active request(s)`;
+      grid.innerHTML = "";
+      emptyState.style.display = active.length === 0 ? "block" : "none";
+
+      active.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = `req-card ${item.status === "accepted" ? "accepted" : ""}`;
+        const timeStr = item.createdAt
+          ? new Date(item.createdAt.seconds * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          : "Just now";
+
+        card.innerHTML = `
+          <div class="req-top">
+            <span class="table-tag">Table ${item.table}</span>
+            <span class="time">${timeStr}</span>
+          </div>
+          <div class="label">${item.label}</div>
+          <div class="btns">
+            ${item.status === "pending" ? `<button class="btn-accept" data-id="${item.id}">Accept</button>` : ""}
+            <button class="btn-done" data-id="${item.id}">Complete</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll(".btn-accept").forEach((btn) => {
+        btn.addEventListener("click", () => updateDoc(doc(db, "service_requests", btn.dataset.id), { status: "accepted" }));
+      });
+      grid.querySelectorAll(".btn-done").forEach((btn) => {
+        btn.addEventListener("click", () => updateDoc(doc(db, "service_requests", btn.dataset.id), { status: "completed" }));
+      });
+    });
+  </script>
+</body>
+</html>
