@@ -58,7 +58,10 @@
 
   <script type="module">
     import { db } from "./firebase-config.js";
-    import { collection, addDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      collection, addDoc, doc, onSnapshot, serverTimestamp,
+      query, where, getDocs, updateDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const params = new URLSearchParams(window.location.search);
     const hotelId = (params.get("hotel") || "demo").toLowerCase();
@@ -82,6 +85,24 @@
       statusBox.textContent = text;
     }
 
+    function watchRequest(docId, label) {
+      if (unsubscribeStatus) unsubscribeStatus();
+      unsubscribeStatus = onSnapshot(doc(db, "service_requests", docId), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        const times = data.count || 1;
+        const countText = times > 1 ? ` (${times} times)` : "";
+
+        if (data.status === "pending") {
+          showStatus(`Request sent: ${label}${countText}. Waiting for staff...`, "status-pending");
+        } else if (data.status === "accepted") {
+          showStatus(`Staff is on the way for: ${label}${countText}!`, "status-accepted");
+        } else if (data.status === "completed") {
+          showStatus(`Done! Your "${label}" request is completed.`, "status-completed");
+        }
+      });
+    }
+
     document.querySelectorAll(".action-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const type = btn.dataset.type;
@@ -91,32 +112,52 @@
         showStatus(`Sending "${label}" request...`, "status-pending");
 
         try {
-          const docRef = await addDoc(collection(db, "service_requests"), {
-            hotelId,
-            table: tableNo,
-            type,
-            label,
-            status: "pending",
-            createdAt: serverTimestamp()
-          });
+          // त्याच hotel, table आणि type ची आधीची active रिक्वेस्ट आहे का ते तपासणे
+          const q = query(
+            collection(db, "service_requests"),
+            where("hotelId", "==", hotelId),
+            where("table", "==", tableNo),
+            where("type", "==", type)
+          );
+          const snap = await getDocs(q);
 
-          if (unsubscribeStatus) unsubscribeStatus();
-          unsubscribeStatus = onSnapshot(doc(db, "service_requests", docRef.id), (snap) => {
-            if (!snap.exists()) return;
-            const data = snap.data();
-            if (data.status === "pending") {
-              showStatus(`Request sent: ${label}. Waiting for staff...`, "status-pending");
-            } else if (data.status === "accepted") {
-              showStatus(`Staff is on the way for: ${label}!`, "status-accepted");
-            } else if (data.status === "completed") {
-              showStatus(`Done! Your "${label}" request is completed.`, "status-completed");
+          let existingDocId = null;
+          let existingCount = 1;
+
+          snap.forEach((d) => {
+            const data = d.data();
+            if (data.status === "pending" || data.status === "accepted") {
+              existingDocId = d.id;
+              existingCount = data.count || 1;
             }
           });
+
+          if (existingDocId) {
+            // आधीच active असल्यास नवीन कार्ड न बनवता count +1 करणे
+            await updateDoc(doc(db, "service_requests", existingDocId), {
+              count: existingCount + 1,
+              lastCalledAt: serverTimestamp()
+            });
+            watchRequest(existingDocId, label);
+          } else {
+            // नवीन रिक्वेस्ट तयार करणे
+            const docRef = await addDoc(collection(db, "service_requests"), {
+              hotelId,
+              table: tableNo,
+              type,
+              label,
+              status: "pending",
+              count: 1,
+              createdAt: serverTimestamp(),
+              lastCalledAt: serverTimestamp()
+            });
+            watchRequest(docRef.id, label);
+          }
         } catch (err) {
-          console.error(err);
+          console.error("Request error:", err);
           showStatus("Error sending request. Please try again.", "status-pending");
         } finally {
-          setTimeout(() => { btn.disabled = false; }, 3000);
+          setTimeout(() => { btn.disabled = false; }, 2000);
         }
       });
     });
