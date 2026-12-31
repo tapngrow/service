@@ -20,20 +20,38 @@ export const CLIENTS = {
   spicegarden: {
     name: "स्पाईस गार्डन रेस्टॉरंट",
     type: "table",
-    googleReviewUrl: "https://search.google.com/local/writereview?placeid=YOUR_PLACE_ID"
+    googleReviewUrl: "https://www.google.com",
+    social: {
+      instagram: "https://www.instagram.com/",
+      whatsapp: "https://wa.me/919999999999",
+      facebook: "https://www.facebook.com/",
+      maps: "https://maps.google.com/"
+    }
   },
 
   // २. फक्त हॉटेल रूमसाठी (Rooms Only)
   saipalace: {
     name: "साई पॅलेस हॉटेल",
     type: "room",
-    googleReviewUrl: "https://search.google.com/local/writereview?placeid=YOUR_PLACE_ID"
+    googleReviewUrl: "https://www.google.com",
+    social: {
+      instagram: "https://www.instagram.com/",
+      whatsapp: "https://wa.me/919999999999",
+      facebook: "https://www.facebook.com/",
+      maps: "https://maps.google.com/"
+    }
   },
 
   // ३. दोन्हीसाठी डेमो (Restaurant + Hotel Rooms)
   shree: {
     name: "श्री फॅमिली रेस्टॉरंट",
     type: "both",
-    googleReviewUrl: "https://search.google.com/local/writereview?placeid=YOUR_PLACE_ID"
+    googleReviewUrl: "https://www.google.com",
+    social: {
+      instagram: "https://www.instagram.com/",
+      whatsapp: "https://wa.me/919999999999",
+      facebook: "https://www.facebook.com/",
+      maps: "https://maps.google.com/"
+    }
   }
 };
