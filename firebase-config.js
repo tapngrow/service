@@ -14,15 +14,26 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 
-// नवीन क्लायंट्स फक्त इथे ॲड करा
 // type: "table" (फक्त रेस्टॉरंट) | "room" (फक्त हॉटेल रूम) | "both" (दोन्ही)
 export const CLIENTS = {
+  // १. फक्त रेस्टॉरंटसाठी (Tables Only)
+  spicegarden: {
+    name: "स्पाईस गार्डन रेस्टॉरंट",
+    type: "table",
+    googleReviewUrl: "https://search.google.com/local/writereview?placeid=YOUR_PLACE_ID"
+  },
+
+  // २. फक्त हॉटेल रूमसाठी (Rooms Only)
+  saipalace: {
+    name: "साई पॅलेस हॉटेल",
+    type: "room",
+    googleReviewUrl: "https://search.google.com/local/writereview?placeid=YOUR_PLACE_ID"
+  },
+
+  // ३. दोन्हीसाठी डेमो (Restaurant + Hotel Rooms)
   shree: {
     name: "श्री फॅमिली रेस्टॉरंट",
-    type: "both"
-  },
-  demo: {
-    name: "Demo Restaurant & Stay",
-    type: "both"
+    type: "both",
+    googleReviewUrl: "https://search.google.com/local/writereview?placeid=YOUR_PLACE_ID"
   }
 };
