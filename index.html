@@ -123,8 +123,27 @@
     .status-accepted  { background: #eff6ff; border: 1.5px solid #60a5fa; color: #1e40af; }
     .status-completed { background: #ecfdf5; border: 1.5px solid #34d399; color: #065f46; }
 
-    .wifi-standalone {
+    .menu-standalone {
       margin-top: 12px;
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 16px;
+      background: linear-gradient(135deg, #1e1b4b, #4338ca);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 14px rgba(67, 56, 202, 0.25);
+    }
+    .menu-standalone:active { transform: scale(0.97); }
+
+    .wifi-standalone {
+      margin-top: 10px;
       width: 100%;
       border: none;
       border-radius: 16px;
@@ -417,6 +436,7 @@
     <div class="body">
       <div class="grid" id="servicesGrid"></div>
       <div id="statusBox" class="status-box"></div>
+      <a id="menuLinkBtn" class="menu-standalone" href="./menu.html">📖 View Digital Menu</a>
       <button id="wifiBtn" class="wifi-standalone">📶 Free Wi-Fi</button>
       <button id="rateBtn" class="rate-standalone">⭐ Rate Us on Google</button>
       <button id="followBtn" class="social-standalone">📱 Follow on Social Media</button>
@@ -494,6 +514,7 @@
   <script type="module">
     import { db, CLIENTS } from "./firebase-config.js";
     import { REVIEWS } from "./reviews.js";
+    import { MENUS } from "./menu-data.js";
     import {
       collection, addDoc, doc, onSnapshot, serverTimestamp,
       query, where, getDocs, updateDoc
@@ -512,6 +533,14 @@
       ? (params.get("room") || params.get("table") || "101")
       : (params.get("table") || "1");
     const unitLabel = isRoomMode ? `Room ${unitNo}` : `Table ${unitNo}`;
+
+    // menu-data.js मध्ये या हॉटेलचा मेनू असेल तरच बटण दाखवा
+    const menuLinkBtn = document.getElementById("menuLinkBtn");
+    const hotelMenu = MENUS[hotelId];
+    if (hotelMenu && Array.isArray(hotelMenu.items) && hotelMenu.items.length > 0) {
+      menuLinkBtn.href = `./menu.html${window.location.search}`;
+      menuLinkBtn.style.display = "flex";
+    }
 
     if (isRoomMode) document.body.classList.add("room-theme");
 
