@@ -156,21 +156,23 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.58);
+      background: rgba(15, 23, 42, 0.6);
       backdrop-filter: blur(4px);
       display: none;
       justify-content: center;
       align-items: center;
-      padding: 16px;
+      padding: 14px;
       z-index: 999;
     }
     .modal-overlay.show { display: flex; }
     .modal-box {
       background: #fff;
       width: 100%;
-      max-width: 370px;
+      max-width: 380px;
+      max-height: 92dvh;
+      overflow-y: auto;
       border-radius: 22px;
-      padding: 20px 18px;
+      padding: 20px 16px 16px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
       animation: popIn 0.22s ease;
@@ -179,9 +181,20 @@
       from { opacity: 0; transform: scale(0.92); }
       to   { opacity: 1; transform: scale(1); }
     }
-    .modal-stars { font-size: 28px; margin-bottom: 6px; }
+    .modal-stars { font-size: 26px; margin-bottom: 4px; }
     .modal-box h3 { font-size: 18px; font-weight: 800; color: #0f172a; }
-    .modal-sub { font-size: 13px; color: #475569; margin: 5px 0 12px; line-height: 1.4; }
+    .modal-sub { font-size: 12.5px; color: #475569; margin: 5px 0 10px; line-height: 1.4; }
+    .countdown-pill {
+      display: none;
+      margin: 0 auto 10px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e40af;
+      font-size: 12px;
+      font-weight: 700;
+    }
 
     .lang-row {
       display: flex;
@@ -214,18 +227,21 @@
       line-height: 1.45;
       color: #1e293b;
       text-align: left;
-      min-height: 76px;
-      margin-bottom: 10px;
+      min-height: 72px;
+      margin-bottom: 6px;
     }
 
-    .modal-actions-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 9px;
+    .copy-msg {
+      font-size: 12px;
+      font-weight: 700;
+      color: #059669;
+      min-height: 16px;
+      margin-bottom: 8px;
     }
+
     .btn-shuffle {
-      flex: 1;
-      padding: 10px;
+      width: 100%;
+      padding: 9px;
       border: 1.5px solid #cbd5e1;
       background: #fff;
       color: #1e293b;
@@ -233,8 +249,11 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      margin-bottom: 9px;
     }
+
     .btn-copy-go {
+      display: block;
       width: 100%;
       padding: 12px;
       border: none;
@@ -243,26 +262,57 @@
       color: #fff;
       font-weight: 800;
       font-size: 14px;
+      text-decoration: none;
       cursor: pointer;
-      margin-bottom: 8px;
+      margin-bottom: 12px;
       box-shadow: 0 6px 14px rgba(234, 88, 12, 0.25);
     }
+
+    .social-section {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 12px;
+      margin-bottom: 8px;
+    }
+    .social-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      margin-bottom: 9px;
+    }
+    .social-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .social-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #fff;
+      font-size: 20px;
+      transition: transform 0.15s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+    .social-icon:active { transform: scale(0.92); }
+    .soc-ig { background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af); }
+    .soc-wa { background: linear-gradient(135deg, #25d366, #128c7e); }
+    .soc-fb { background: linear-gradient(135deg, #1877f2, #0d47a1); }
+    .soc-mp { background: linear-gradient(135deg, #ea4335, #c5221f); }
+
     .modal-close-btn {
       width: 100%;
-      padding: 9px;
+      padding: 8px;
       border: none;
       background: transparent;
       color: #64748b;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
-    }
-    .copy-msg {
-      font-size: 12px;
-      font-weight: 700;
-      color: #059669;
-      min-height: 16px;
-      margin-bottom: 6px;
     }
 
     @media (max-width: 520px) {
@@ -293,7 +343,8 @@
     <div class="modal-box">
       <div class="modal-stars">⭐⭐⭐⭐⭐</div>
       <h3 id="modalTitle">आमची सर्व्हिस कशी वाटली?</h3>
-      <p class="modal-sub" id="modalSub">खालील तयार रिव्ह्यू कॉपी करून Google वर पेस्ट करा.</p>
+      <p class="modal-sub">खालील रिव्ह्यू कॉपी करून नवीन टॅबमध्ये Google वर पेस्ट करा.</p>
+      <div id="countdownPill" class="countdown-pill"></div>
 
       <div class="lang-row">
         <button class="lang-btn active" data-lang="en">English</button>
@@ -303,11 +354,18 @@
       <div id="reviewText" class="review-box"></div>
       <div id="copyMsg" class="copy-msg"></div>
 
-      <div class="modal-actions-row">
-        <button id="shuffleBtn" class="btn-shuffle">🔄 नवीन रिव्ह्यू</button>
+      <button id="shuffleBtn" class="btn-shuffle">🔄 नवीन रिव्ह्यू</button>
+
+      <!-- href मुळे मोबाईलवरही नवीन टॅबमध्ये खात्रीने उघडेल -->
+      <a id="copyAndReviewBtn" class="btn-copy-go" href="#" target="_blank" rel="noopener noreferrer">
+        📋 Copy &amp; Open Google Review
+      </a>
+
+      <div id="socialSection" class="social-section" style="display:none;">
+        <div class="social-title">आमच्याशी कनेक्ट व्हा</div>
+        <div id="socialRow" class="social-row"></div>
       </div>
 
-      <button id="copyAndReviewBtn" class="btn-copy-go">📋 Copy & Open Google Review</button>
       <button id="modalCloseBtn" class="modal-close-btn">नंतर (Close)</button>
     </div>
   </div>
@@ -321,8 +379,8 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const params = new URLSearchParams(window.location.search);
-    const hotelId = (params.get("hotel") || "demo").toLowerCase();
-    const client = CLIENTS[hotelId] || { name: hotelId.toUpperCase(), type: "table", googleReviewUrl: "" };
+    const hotelId = (params.get("hotel") || "shree").toLowerCase();
+    const client = CLIENTS[hotelId] || { name: hotelId.toUpperCase(), type: "table", googleReviewUrl: "https://www.google.com", social: {} };
 
     const urlMode = params.get("mode");
     const hasRoomParam = params.has("room");
@@ -376,17 +434,58 @@
     });
 
     // Review Modal Logic
+    const reviewUrl = (client.googleReviewUrl || "https://www.google.com").trim();
     const reviewModal = document.getElementById("reviewModal");
     const reviewTextEl = document.getElementById("reviewText");
     const copyMsg = document.getElementById("copyMsg");
     const modalTitle = document.getElementById("modalTitle");
+    const countdownPill = document.getElementById("countdownPill");
     const rateBtn = document.getElementById("rateBtn");
     const shuffleBtn = document.getElementById("shuffleBtn");
     const copyAndReviewBtn = document.getElementById("copyAndReviewBtn");
     const modalCloseBtn = document.getElementById("modalCloseBtn");
 
+    copyAndReviewBtn.href = reviewUrl;
+
+    // Social Media Icons Setup
+    const socialSection = document.getElementById("socialSection");
+    const socialRow = document.getElementById("socialRow");
+    const socialData = client.social || {};
+    const SOCIAL_ITEMS = [
+      { key: "instagram", label: "Instagram", cls: "soc-ig", icon: "📷" },
+      { key: "whatsapp",  label: "WhatsApp",  cls: "soc-wa", icon: "💬" },
+      { key: "facebook",  label: "Facebook",  cls: "soc-fb", icon: "f"  },
+      { key: "maps",      label: "Location",  cls: "soc-mp", icon: "📍" }
+    ];
+
+    let hasSocial = false;
+    SOCIAL_ITEMS.forEach((item) => {
+      const link = (socialData[item.key] || "").trim();
+      if (!link) return;
+      hasSocial = true;
+      const a = document.createElement("a");
+      a.className = `social-icon ${item.cls}`;
+      a.href = link;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.title = item.label;
+      a.setAttribute("aria-label", item.label);
+      a.textContent = item.icon;
+      socialRow.appendChild(a);
+    });
+    if (hasSocial) socialSection.style.display = "block";
+
     let currentLang = "en";
     let lastIndex = -1;
+    let autoOpenTimer = null;
+
+    function clearAutoTimer() {
+      if (autoOpenTimer) {
+        clearInterval(autoOpenTimer);
+        autoOpenTimer = null;
+      }
+      countdownPill.style.display = "none";
+    }
 
     function getRandomReview() {
       const list = REVIEWS[serviceMode][currentLang] || REVIEWS.table.en;
@@ -398,12 +497,30 @@
     }
 
     function openReviewModal(fromBill = false) {
+      clearAutoTimer();
       copyMsg.textContent = "";
       modalTitle.textContent = fromBill
         ? (isRoomMode ? "धन्यवाद! चेक-आउट रिक्वेस्ट गेली आहे" : "तुमचे बिल येत आहे!")
         : "आमची सर्व्हिस कशी वाटली?";
       reviewTextEl.textContent = getRandomReview();
       reviewModal.classList.add("show");
+
+      // Bill / Check-out वरून आल्यास ३ सेकंदांनी नवीन टॅबमध्ये उघडण्याचा प्रयत्न
+      if (fromBill && reviewUrl) {
+        let sec = 3;
+        countdownPill.style.display = "inline-block";
+        countdownPill.textContent = `${sec} सेकंदात Google नवीन टॅबमध्ये उघडेल...`;
+
+        autoOpenTimer = setInterval(() => {
+          sec -= 1;
+          if (sec <= 0) {
+            clearAutoTimer();
+            window.open(reviewUrl, "_blank", "noopener,noreferrer");
+          } else {
+            countdownPill.textContent = `${sec} सेकंदात Google नवीन टॅबमध्ये उघडेल...`;
+          }
+        }, 1000);
+      }
     }
 
     rateBtn.addEventListener("click", () => openReviewModal(false));
@@ -423,28 +540,25 @@
       });
     });
 
-    copyAndReviewBtn.addEventListener("click", async () => {
+    // रिव्ह्यू कॉपी करून <a target="_blank"> मुळे नवीन टॅबमध्ये उघडेल
+    copyAndReviewBtn.addEventListener("click", () => {
+      clearAutoTimer();
       const text = reviewTextEl.textContent;
-      try {
-        await navigator.clipboard.writeText(text);
-        copyMsg.textContent = "✅ रिव्ह्यू कॉपी झाला! आता Google वर पेस्ट करा.";
-      } catch {
-        copyMsg.textContent = "मजकूर निवडून कॉपी करा.";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
       }
-
-      const url = client.googleReviewUrl;
-      if (url && !url.includes("YOUR_PLACE_ID")) {
-        setTimeout(() => {
-          window.open(url, "_blank", "noopener");
-        }, 450);
-      } else {
-        copyMsg.textContent = "✅ रिव्ह्यू कॉपी झाला! (Google Review लिंक अजून सेट केलेली नाही)";
-      }
+      copyMsg.textContent = "✅ रिव्ह्यू कॉपी झाला! नवीन टॅबमध्ये Google उघडत आहे...";
     });
 
-    modalCloseBtn.addEventListener("click", () => reviewModal.classList.remove("show"));
+    modalCloseBtn.addEventListener("click", () => {
+      clearAutoTimer();
+      reviewModal.classList.remove("show");
+    });
     reviewModal.addEventListener("click", (e) => {
-      if (e.target === reviewModal) reviewModal.classList.remove("show");
+      if (e.target === reviewModal) {
+        clearAutoTimer();
+        reviewModal.classList.remove("show");
+      }
     });
 
     // Service Request Logic
