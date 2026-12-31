@@ -1,0 +1,17 @@
+{
+  "name": "हॉटेल एबीसी",
+  "items": [
+    { "name": "Veg Clear Soup", "price": 90, "type": "veg", "category": "Soups" },
+    { "name": "Masala Papad", "price": 45, "type": "veg", "category": "Papad & Salad" },
+    { "name": "Paneer Chilli Dry", "price": 210, "type": "veg", "category": "Starters" },
+    { "name": "Chicken Crispy", "price": 240, "type": "nonveg", "category": "Starters" },
+    { "name": "Paneer Butter Masala", "price": 220, "type": "veg", "category": "Veg Main Course" },
+    { "name": "Chicken Handi (Half)", "price": 310, "type": "nonveg", "category": "Non-Veg Main Course" },
+    { "name": "Dal Tadka", "price": 150, "type": "veg", "category": "Dal" },
+    { "name": "Jeera Rice", "price": 120, "type": "veg", "category": "Rice & Biryani" },
+    { "name": "Butter Roti", "price": 25, "type": "veg", "category": "Roti & Breads" },
+    { "name": "Butter Naan", "price": 45, "type": "veg", "category": "Roti & Breads" },
+    { "name": "Cold Coffee", "price": 80, "type": "veg", "category": "Beverages" },
+    { "name": "Gulab Jamun (2 pcs)", "price": 55, "type": "veg", "category": "Desserts" }
+  ]
+}
