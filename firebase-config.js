@@ -14,13 +14,14 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 
-// type: "table" (फक्त रेस्टॉरंट) | "room" (फक्त हॉटेल रूम) | "both" (दोन्ही)
-// wifi: ssid रिकामा ठेवल्यास Free Wi-Fi बटण दिसणार नाही
+// type: "table" | "room" | "both"
+// hasMenu: true असल्यास menus/क्लायंटचे-नाव.json फाईल असणे आवश्यक आहे
+// physicalMenu: false ठेवल्यास रेस्टॉरंटमध्येही Physical Menu बटण लपवले जाईल
 export const CLIENTS = {
-  // १. फक्त रेस्टॉरंटसाठी (Tables Only)
   spicegarden: {
     name: "स्पाईस गार्डन रेस्टॉरंट",
     type: "table",
+    hasMenu: true,
     googleReviewUrl: "https://www.google.com",
     social: {
       instagram: "https://www.instagram.com/",
@@ -34,10 +35,10 @@ export const CLIENTS = {
     }
   },
 
-  // २. फक्त हॉटेल रूमसाठी (Rooms Only)
   saipalace: {
     name: "साई पॅलेस हॉटेल",
     type: "room",
+    hasMenu: false,
     googleReviewUrl: "https://www.google.com",
     social: {
       instagram: "https://www.instagram.com/",
@@ -51,10 +52,10 @@ export const CLIENTS = {
     }
   },
 
-  // ३. दोन्हीसाठी डेमो (Restaurant + Hotel Rooms)
   shree: {
     name: "श्री फॅमिली रेस्टॉरंट",
     type: "both",
+    hasMenu: true,
     googleReviewUrl: "https://www.google.com",
     social: {
       instagram: "https://www.instagram.com/",
