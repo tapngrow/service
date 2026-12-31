@@ -496,7 +496,6 @@
   <script type="module">
     import { db, CLIENTS } from "./firebase-config.js";
     import { REVIEWS } from "./reviews.js";
-    import { MENUS } from "./menu-data.js";
     import {
       collection, addDoc, doc, onSnapshot, serverTimestamp,
       query, where, getDocs, updateDoc
@@ -504,7 +503,7 @@
 
     const params = new URLSearchParams(window.location.search);
     const hotelId = (params.get("hotel") || "shree").toLowerCase();
-    const client = CLIENTS[hotelId] || { name: hotelId.toUpperCase(), type: "table", googleReviewUrl: "https://www.google.com", social: {}, wifi: {} };
+    const client = CLIENTS[hotelId] || { name: hotelId.toUpperCase(), type: "table", hasMenu: false, googleReviewUrl: "https://www.google.com", social: {}, wifi: {} };
 
     const urlMode = params.get("mode");
     const hasRoomParam = params.has("room");
@@ -516,8 +515,7 @@
       : (params.get("table") || "1");
     const unitLabel = isRoomMode ? `Room ${unitNo}` : `Table ${unitNo}`;
 
-    const hotelMenu = MENUS[hotelId];
-    const hasDigitalMenu = Boolean(hotelMenu && Array.isArray(hotelMenu.items) && hotelMenu.items.length > 0);
+    const hasDigitalMenu = client.hasMenu === true;
     // रूम मोडमध्ये फिजिकल मेनू कधीच दिसणार नाही; रेस्टॉरंटमध्ये physicalMenu: false ठेवल्यास तो लपवता येईल
     const showPhysicalMenu = !isRoomMode && client.physicalMenu !== false;
 
