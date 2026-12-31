@@ -202,18 +202,7 @@
     }
     .modal-stars { font-size: 26px; margin-bottom: 4px; }
     .modal-box h3 { font-size: 18px; font-weight: 800; color: #0f172a; }
-    .modal-sub { font-size: 12.5px; color: #475569; margin: 5px 0 12px; line-height: 1.4; }
-    .countdown-pill {
-      display: none;
-      margin: 0 auto 10px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: #eff6ff;
-      border: 1px solid #93c5fd;
-      color: #1e40af;
-      font-size: 12px;
-      font-weight: 700;
-    }
+    .modal-sub { font-size: 13px; color: #475569; margin: 6px 0 12px; line-height: 1.45; }
 
     .lang-row {
       display: flex;
@@ -377,9 +366,8 @@
   <div id="reviewModal" class="modal-overlay">
     <div class="modal-box">
       <div class="modal-stars">⭐⭐⭐⭐⭐</div>
-      <h3 id="modalTitle">आमची सर्व्हिस कशी वाटली?</h3>
-      <p class="modal-sub">खालील रिव्ह्यू कॉपी करून नवीन टॅबमध्ये Google वर पेस्ट करा.</p>
-      <div id="countdownPill" class="countdown-pill"></div>
+      <h3 id="modalTitle">धन्यवाद!</h3>
+      <p class="modal-sub" id="modalSub">तुम्हाला आमची सर्व्हिस कशी वाटली? तुमचा रिव्ह्यू शेअर करा. (Share your review)</p>
 
       <div class="lang-row">
         <button class="lang-btn active" data-lang="en">English</button>
@@ -547,7 +535,7 @@
     const reviewTextEl = document.getElementById("reviewText");
     const copyMsg = document.getElementById("copyMsg");
     const modalTitle = document.getElementById("modalTitle");
-    const countdownPill = document.getElementById("countdownPill");
+    const modalSub = document.getElementById("modalSub");
     const rateBtn = document.getElementById("rateBtn");
     const shuffleBtn = document.getElementById("shuffleBtn");
     const copyAndReviewBtn = document.getElementById("copyAndReviewBtn");
@@ -557,15 +545,6 @@
 
     let currentLang = "en";
     let lastIndex = -1;
-    let autoOpenTimer = null;
-
-    function clearAutoTimer() {
-      if (autoOpenTimer) {
-        clearInterval(autoOpenTimer);
-        autoOpenTimer = null;
-      }
-      countdownPill.style.display = "none";
-    }
 
     function getRandomReview() {
       const list = REVIEWS[serviceMode][currentLang] || REVIEWS.table.en;
@@ -577,29 +556,13 @@
     }
 
     function openReviewModal(fromBill = false) {
-      clearAutoTimer();
       copyMsg.textContent = "";
       modalTitle.textContent = fromBill
-        ? (isRoomMode ? "धन्यवाद! चेक-आउट रिक्वेस्ट गेली आहे" : "तुमचे बिल येत आहे!")
+        ? (isRoomMode ? "धन्यवाद! चेक-आउट रिक्वेस्ट केल्याबद्दल" : "धन्यवाद! बिल मागवल्याबद्दल")
         : "आमची सर्व्हिस कशी वाटली?";
+      modalSub.textContent = "तुम्हाला आमची सर्व्हिस कशी वाटली? तुमचा रिव्ह्यू शेअर करा. (Share your review)";
       reviewTextEl.textContent = getRandomReview();
       reviewModal.classList.add("show");
-
-      if (fromBill && reviewUrl) {
-        let sec = 3;
-        countdownPill.style.display = "inline-block";
-        countdownPill.textContent = `${sec} सेकंदात Google नवीन टॅबमध्ये उघडेल...`;
-
-        autoOpenTimer = setInterval(() => {
-          sec -= 1;
-          if (sec <= 0) {
-            clearAutoTimer();
-            window.open(reviewUrl, "_blank", "noopener,noreferrer");
-          } else {
-            countdownPill.textContent = `${sec} सेकंदात Google नवीन टॅबमध्ये उघडेल...`;
-          }
-        }, 1000);
-      }
     }
 
     rateBtn.addEventListener("click", () => openReviewModal(false));
@@ -620,7 +583,6 @@
     });
 
     copyAndReviewBtn.addEventListener("click", () => {
-      clearAutoTimer();
       const text = reviewTextEl.textContent;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).catch(() => {});
@@ -628,15 +590,9 @@
       copyMsg.textContent = "✅ रिव्ह्यू कॉपी झाला! नवीन टॅबमध्ये Google उघडत आहे...";
     });
 
-    modalCloseBtn.addEventListener("click", () => {
-      clearAutoTimer();
-      reviewModal.classList.remove("show");
-    });
+    modalCloseBtn.addEventListener("click", () => reviewModal.classList.remove("show"));
     reviewModal.addEventListener("click", (e) => {
-      if (e.target === reviewModal) {
-        clearAutoTimer();
-        reviewModal.classList.remove("show");
-      }
+      if (e.target === reviewModal) reviewModal.classList.remove("show");
     });
 
     // Service Request Logic
