@@ -1,0 +1,29 @@
+{
+  "name": "स्पाईस गार्डन रेस्टॉरंट",
+  "items": [
+    { "name": "Tomato Soup", "price": 95, "type": "veg", "category": "Soups" },
+    { "name": "Veg Manchow Soup", "price": 110, "type": "veg", "category": "Soups" },
+    { "name": "Roasted Papad", "price": 25, "type": "veg", "category": "Papad & Salad" },
+    { "name": "Masala Papad", "price": 50, "type": "veg", "category": "Papad & Salad" },
+    { "name": "Green Salad", "price": 60, "type": "veg", "category": "Papad & Salad" },
+    { "name": "Hara Bhara Kabab", "price": 190, "type": "veg", "category": "Starters" },
+    { "name": "Paneer Tikka", "price": 240, "type": "veg", "category": "Starters" },
+    { "name": "Veg Manchurian Dry", "price": 180, "type": "veg", "category": "Starters" },
+    { "name": "Paneer Kadai", "price": 250, "type": "veg", "category": "Veg Main Course" },
+    { "name": "Paneer Butter Masala", "price": 240, "type": "veg", "category": "Veg Main Course" },
+    { "name": "Veg Kolhapuri", "price": 210, "type": "veg", "category": "Veg Main Course" },
+    { "name": "Kaju Masala", "price": 260, "type": "veg", "category": "Veg Main Course" },
+    { "name": "Dal Fry", "price": 145, "type": "veg", "category": "Dal" },
+    { "name": "Dal Tadka", "price": 165, "type": "veg", "category": "Dal" },
+    { "name": "Masala Dosa", "price": 90, "type": "veg", "category": "South Indian" },
+    { "name": "Idli Sambar", "price": 60, "type": "veg", "category": "South Indian" },
+    { "name": "Veg Fried Rice", "price": 170, "type": "veg", "category": "Chinese" },
+    { "name": "Jeera Rice", "price": 130, "type": "veg", "category": "Rice & Biryani" },
+    { "name": "Veg Biryani", "price": 210, "type": "veg", "category": "Rice & Biryani" },
+    { "name": "Butter Roti", "price": 30, "type": "veg", "category": "Roti & Breads" },
+    { "name": "Butter Naan", "price": 50, "type": "veg", "category": "Roti & Breads" },
+    { "name": "Masala Taak", "price": 40, "type": "veg", "category": "Beverages" },
+    { "name": "Cold Coffee", "price": 90, "type": "veg", "category": "Beverages" },
+    { "name": "Gulab Jamun (2 pcs)", "price": 60, "type": "veg", "category": "Desserts" }
+  ]
+}
