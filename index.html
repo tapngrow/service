@@ -123,8 +123,27 @@
     .status-accepted  { background: #eff6ff; border: 1.5px solid #60a5fa; color: #1e40af; }
     .status-completed { background: #ecfdf5; border: 1.5px solid #34d399; color: #065f46; }
 
-    .rate-standalone {
+    .wifi-standalone {
       margin-top: 12px;
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #0ea5e9, #0369a1);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 14px rgba(3, 105, 161, 0.25);
+    }
+    .wifi-standalone:active { transform: scale(0.97); }
+
+    .rate-standalone {
+      margin-top: 10px;
       width: 100%;
       border: none;
       border-radius: 16px;
@@ -276,6 +295,48 @@
       box-shadow: 0 6px 14px rgba(234, 88, 12, 0.25);
     }
 
+    /* Wi-Fi Modal */
+    .wifi-info-box {
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+      margin-bottom: 10px;
+    }
+    .wifi-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+    .wifi-row span:first-child { color: #475569; font-weight: 600; }
+    .wifi-val { font-weight: 800; color: #0369a1; word-break: break-all; text-align: right; }
+    .wifi-qr-wrap {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px;
+      display: inline-block;
+      margin: 4px 0 8px;
+    }
+    .wifi-qr-wrap img { width: 165px; height: 165px; display: block; }
+    .btn-wifi-copy {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #0369a1);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 6px;
+    }
+
     /* Social Modal Grid */
     .social-grid {
       display: grid;
@@ -356,11 +417,40 @@
     <div class="body">
       <div class="grid" id="servicesGrid"></div>
       <div id="statusBox" class="status-box"></div>
+      <button id="wifiBtn" class="wifi-standalone">📶 Free Wi-Fi</button>
       <button id="rateBtn" class="rate-standalone">⭐ Rate Us on Google</button>
       <button id="followBtn" class="social-standalone">📱 Follow on Social Media</button>
     </div>
 
     <div class="footer">Powered by <span>Tap N Grow</span></div>
+  </div>
+
+  <!-- Wi-Fi Popup Modal -->
+  <div id="wifiModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-stars">📶</div>
+      <h3>Free Wi-Fi</h3>
+      <p class="modal-sub">पासवर्ड कॉपी करा किंवा दुसऱ्या फोनवरून हा QR स्कॅन करून कनेक्ट करा.</p>
+
+      <div class="wifi-info-box">
+        <div class="wifi-row">
+          <span>Network (Wi-Fi):</span>
+          <span class="wifi-val" id="wifiSsid">-</span>
+        </div>
+        <div class="wifi-row" id="wifiPassRow">
+          <span>Password:</span>
+          <span class="wifi-val" id="wifiPass">-</span>
+        </div>
+      </div>
+
+      <div class="wifi-qr-wrap">
+        <img id="wifiQrImg" src="" alt="Wi-Fi QR Code" />
+      </div>
+
+      <div id="wifiCopyMsg" class="copy-msg"></div>
+      <button id="wifiCopyBtn" class="btn-wifi-copy">📋 Copy Password</button>
+      <button id="wifiCloseBtn" class="modal-close-btn">बंद करा (Close)</button>
+    </div>
   </div>
 
   <!-- Review Popup Modal -->
@@ -411,7 +501,7 @@
 
     const params = new URLSearchParams(window.location.search);
     const hotelId = (params.get("hotel") || "shree").toLowerCase();
-    const client = CLIENTS[hotelId] || { name: hotelId.toUpperCase(), type: "table", googleReviewUrl: "https://www.google.com", social: {} };
+    const client = CLIENTS[hotelId] || { name: hotelId.toUpperCase(), type: "table", googleReviewUrl: "https://www.google.com", social: {}, wifi: {} };
 
     const urlMode = params.get("mode");
     const hasRoomParam = params.has("room");
@@ -463,6 +553,66 @@
       btn.innerHTML = `<div class="icon-wrap">${svc.emoji}</div><span>${svc.label}</span>`;
       grid.appendChild(btn);
     });
+
+    // Wi-Fi Modal Logic
+    const wifiBtn = document.getElementById("wifiBtn");
+    const wifiModal = document.getElementById("wifiModal");
+    const wifiSsidEl = document.getElementById("wifiSsid");
+    const wifiPassEl = document.getElementById("wifiPass");
+    const wifiPassRow = document.getElementById("wifiPassRow");
+    const wifiQrImg = document.getElementById("wifiQrImg");
+    const wifiCopyBtn = document.getElementById("wifiCopyBtn");
+    const wifiCopyMsg = document.getElementById("wifiCopyMsg");
+    const wifiCloseBtn = document.getElementById("wifiCloseBtn");
+
+    const wifiData = client.wifi || {};
+    const wifiSsid = (wifiData.ssid || "").trim();
+    const wifiPass = (wifiData.password || "").trim();
+
+    function escapeWifi(val) {
+      return val.replace(/([\\;,:"])/g, "\\$1");
+    }
+
+    if (wifiSsid) {
+      wifiBtn.style.display = "flex";
+      wifiSsidEl.textContent = wifiSsid;
+
+      const authType = wifiPass ? "WPA" : "nopass";
+      const qrPayload = wifiPass
+        ? `WIFI:T:${authType};S:${escapeWifi(wifiSsid)};P:${escapeWifi(wifiPass)};;`
+        : `WIFI:T:nopass;S:${escapeWifi(wifiSsid)};;`;
+
+      wifiQrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(qrPayload)}`;
+
+      if (wifiPass) {
+        wifiPassEl.textContent = wifiPass;
+      } else {
+        wifiPassRow.style.display = "none";
+        wifiCopyBtn.style.display = "none";
+      }
+
+      wifiBtn.addEventListener("click", () => {
+        wifiCopyMsg.textContent = "";
+        wifiModal.classList.add("show");
+      });
+
+      wifiCopyBtn.addEventListener("click", () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(wifiPass).then(() => {
+            wifiCopyMsg.textContent = "✅ पासवर्ड कॉपी झाला! Wi-Fi सेटिंगमध्ये पेस्ट करा.";
+          }).catch(() => {
+            wifiCopyMsg.textContent = "पासवर्ड निवडून कॉपी करा.";
+          });
+        } else {
+          wifiCopyMsg.textContent = "पासवर्ड निवडून कॉपी करा.";
+        }
+      });
+
+      wifiCloseBtn.addEventListener("click", () => wifiModal.classList.remove("show"));
+      wifiModal.addEventListener("click", (e) => {
+        if (e.target === wifiModal) wifiModal.classList.remove("show");
+      });
+    }
 
     // Social Media Modal Logic with Original Brand SVG Logos
     const followBtn = document.getElementById("followBtn");
