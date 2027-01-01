@@ -155,6 +155,7 @@
       user-select: text;
     }
     .item-row:last-child { border-bottom: none; }
+    .item-row.oos { opacity: 0.5; }
     .item-left {
       display: flex;
       align-items: center;
@@ -181,8 +182,32 @@
     .symbol.nonveg { border-color: #dc2626; }
     .symbol.nonveg::after { background: #dc2626; }
 
+    .item-name-wrap { min-width: 0; }
     .item-name { font-size: 14.5px; font-weight: 600; color: #1e293b; line-height: 1.3; }
-    .item-price { font-size: 14.5px; font-weight: 800; color: #0f172a; white-space: nowrap; flex-shrink: 0; }
+    .oos-badge {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #991b1b;
+      background: #fee2e2;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .item-price {
+      text-align: right;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .item-price small {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+    }
     .empty-msg {
       text-align: center;
       padding: 40px 16px;
@@ -229,11 +254,14 @@
     <div class="footer">Powered by <span>Tap N Grow</span></div>
   </div>
 
-  <script>
+  <script type="module">
+    import { db, CLIENTS } from "./firebase-config.js";
+    import { doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
     const params = new URLSearchParams(window.location.search);
     const hotelId = (params.get("hotel") || "shree").toLowerCase().trim();
+    const client = CLIENTS[hotelId] || { name: "Menu Card" };
 
-    // परत सर्व्हिस पेजवर जाण्याची लिंक (table/room नंबर कायम राहील)
     document.getElementById("backBtn").href = `./${window.location.search}`;
 
     const hotelTitle = document.getElementById("hotelTitle");
@@ -242,118 +270,173 @@
     const catRow = document.getElementById("catRow");
     const menuBody = document.getElementById("menuBody");
 
-    async function loadMenu() {
-      try {
-        const res = await fetch(`./menus/${encodeURIComponent(hotelId)}.json`);
-        if (!res.ok) throw new Error("Menu file not found");
-        const menuData = await res.json();
+    hotelTitle.textContent = client.name || "Menu Card";
+    document.title = `${hotelTitle.textContent} – Menu`;
 
-        if (!menuData || !Array.isArray(menuData.items) || menuData.items.length === 0) {
-          menuBody.innerHTML = `<div class="empty-msg">या हॉटेलसाठी मेनू कार्ड अजून जोडलेले नाही.</div>`;
-          return;
-        }
+    let allItems = [];
+    let selectedDiet = "all";
+    let selectedCategory = "All";
 
-        hotelTitle.textContent = menuData.name || "Menu Card";
-        document.title = `${hotelTitle.textContent} – Menu`;
-        filtersBar.style.display = "block";
-
-        const hasNonVeg = menuData.items.some((i) => i.type === "nonveg");
-        if (!hasNonVeg) {
-          const nonVegBtn = dietRow.querySelector('[data-diet="nonveg"]');
-          if (nonVegBtn) nonVegBtn.style.display = "none";
-        }
-
-        let selectedDiet = "all";
-        let selectedCategory = "All";
-
-        function renderCategoryPills() {
-          const dietFiltered = selectedDiet === "all"
-            ? menuData.items
-            : menuData.items.filter((i) => i.type === selectedDiet);
-
-          const categories = ["All", ...new Set(dietFiltered.map((i) => i.category))];
-          if (!categories.includes(selectedCategory)) selectedCategory = "All";
-
-          catRow.innerHTML = "";
-          categories.forEach((cat) => {
-            const btn = document.createElement("button");
-            btn.className = `cat-btn${cat === selectedCategory ? " active" : ""}`;
-            btn.textContent = cat;
-            btn.addEventListener("click", () => {
-              selectedCategory = cat;
-              renderCategoryPills();
-              renderMenu();
-            });
-            catRow.appendChild(btn);
-          });
-        }
-
-        function renderMenu() {
-          let filtered = menuData.items;
-          if (selectedDiet !== "all") filtered = filtered.filter((i) => i.type === selectedDiet);
-          if (selectedCategory !== "All") filtered = filtered.filter((i) => i.category === selectedCategory);
-
-          if (filtered.length === 0) {
-            menuBody.innerHTML = `<div class="empty-msg">या फिल्टरमध्ये कोणतेही पदार्थ उपलब्ध नाहीत.</div>`;
-            return;
-          }
-
-          const grouped = {};
-          filtered.forEach((item) => {
-            if (!grouped[item.category]) grouped[item.category] = [];
-            grouped[item.category].push(item);
-          });
-
-          menuBody.innerHTML = "";
-          Object.keys(grouped).forEach((catName) => {
-            const section = document.createElement("div");
-            section.className = "cat-section";
-
-            const rowsHtml = grouped[catName]
-              .map((item) => `
-                <div class="item-row">
-                  <div class="item-left">
-                    <span class="symbol ${item.type === "nonveg" ? "nonveg" : ""}" aria-label="${item.type}"></span>
-                    <span class="item-name">${item.name}</span>
-                  </div>
-                  <div class="item-price">₹${item.price}</div>
-                </div>
-              `)
-              .join("");
-
-            section.innerHTML = `
-              <div class="cat-title">
-                <span>${catName}</span>
-                <span class="cat-count">${grouped[catName].length}</span>
-              </div>
-              ${rowsHtml}
-            `;
-            menuBody.appendChild(section);
-          });
-        }
-
-        const dietBtns = document.querySelectorAll(".diet-btn");
-        dietBtns.forEach((btn) => {
-          btn.addEventListener("click", () => {
-            selectedDiet = btn.dataset.diet;
-            dietBtns.forEach((b) => b.classList.remove("active-all", "active-veg", "active-nonveg"));
-            if (selectedDiet === "all") btn.classList.add("active-all");
-            if (selectedDiet === "veg") btn.classList.add("active-veg");
-            if (selectedDiet === "nonveg") btn.classList.add("active-nonveg");
-            renderCategoryPills();
-            renderMenu();
+    function normalizeFromCategories(categories) {
+      const flat = [];
+      categories.forEach((cat) => {
+        (cat.items || []).forEach((item) => {
+          flat.push({
+            name: item.name,
+            price: item.price,
+            halfPrice: item.halfPrice ?? null,
+            type: item.veg === false ? "nonveg" : "veg",
+            category: cat.name || "Other",
+            inStock: item.inStock !== false
           });
         });
+      });
+      return flat;
+    }
 
+    function applyMenuItems(items, titleName) {
+      if (titleName) {
+        hotelTitle.textContent = titleName;
+        document.title = `${titleName} – Menu`;
+      }
+
+      if (!items || items.length === 0) {
+        filtersBar.style.display = "none";
+        menuBody.innerHTML = `<div class="empty-msg">या हॉटेलसाठी मेनू कार्ड अजून जोडलेले नाही.</div>`;
+        return;
+      }
+
+      allItems = items;
+      filtersBar.style.display = "block";
+
+      const hasNonVeg = allItems.some((i) => i.type === "nonveg");
+      const nonVegBtn = dietRow.querySelector('[data-diet="nonveg"]');
+      if (nonVegBtn) nonVegBtn.style.display = hasNonVeg ? "flex" : "none";
+
+      renderCategoryPills();
+      renderMenu();
+    }
+
+    function renderCategoryPills() {
+      const dietFiltered = selectedDiet === "all"
+        ? allItems
+        : allItems.filter((i) => i.type === selectedDiet);
+
+      const categories = ["All", ...new Set(dietFiltered.map((i) => i.category))];
+      if (!categories.includes(selectedCategory)) selectedCategory = "All";
+
+      catRow.innerHTML = "";
+      categories.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.className = `cat-btn${cat === selectedCategory ? " active" : ""}`;
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          selectedCategory = cat;
+          renderCategoryPills();
+          renderMenu();
+        });
+        catRow.appendChild(btn);
+      });
+    }
+
+    function renderMenu() {
+      let filtered = allItems;
+      if (selectedDiet !== "all") filtered = filtered.filter((i) => i.type === selectedDiet);
+      if (selectedCategory !== "All") filtered = filtered.filter((i) => i.category === selectedCategory);
+
+      if (filtered.length === 0) {
+        menuBody.innerHTML = `<div class="empty-msg">या फिल्टरमध्ये कोणतेही पदार्थ उपलब्ध नाहीत.</div>`;
+        return;
+      }
+
+      const grouped = {};
+      filtered.forEach((item) => {
+        if (!grouped[item.category]) grouped[item.category] = [];
+        grouped[item.category].push(item);
+      });
+
+      menuBody.innerHTML = "";
+      Object.keys(grouped).forEach((catName) => {
+        const section = document.createElement("div");
+        section.className = "cat-section";
+
+        const rowsHtml = grouped[catName]
+          .map((item) => {
+            const priceHtml = item.halfPrice != null
+              ? `₹${item.price}<small>Half: ₹${item.halfPrice}</small>`
+              : `₹${item.price}`;
+            return `
+              <div class="item-row${item.inStock ? "" : " oos"}">
+                <div class="item-left">
+                  <span class="symbol ${item.type === "nonveg" ? "nonveg" : ""}" aria-label="${item.type}"></span>
+                  <div class="item-name-wrap">
+                    <div class="item-name">${item.name}</div>
+                    ${item.inStock ? "" : `<span class="oos-badge">Out of Stock</span>`}
+                  </div>
+                </div>
+                <div class="item-price">${priceHtml}</div>
+              </div>
+            `;
+          })
+          .join("");
+
+        section.innerHTML = `
+          <div class="cat-title">
+            <span>${catName}</span>
+            <span class="cat-count">${grouped[catName].length}</span>
+          </div>
+          ${rowsHtml}
+        `;
+        menuBody.appendChild(section);
+      });
+    }
+
+    const dietBtns = document.querySelectorAll(".diet-btn");
+    dietBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedDiet = btn.dataset.diet;
+        dietBtns.forEach((b) => b.classList.remove("active-all", "active-veg", "active-nonveg"));
+        if (selectedDiet === "all") btn.classList.add("active-all");
+        if (selectedDiet === "veg") btn.classList.add("active-veg");
+        if (selectedDiet === "nonveg") btn.classList.add("active-nonveg");
         renderCategoryPills();
         renderMenu();
-      } catch (err) {
-        hotelTitle.textContent = "Menu Card";
-        menuBody.innerHTML = `<div class="empty-msg">या हॉटेलसाठी मेनू कार्ड अजून जोडलेले नाही.</div>`;
+      });
+    });
+
+    async function loadFallbackJson() {
+      try {
+        const res = await fetch(`./menus/${encodeURIComponent(hotelId)}.json`);
+        if (!res.ok) throw new Error("No static menu");
+        const data = await res.json();
+        const items = (data.items || []).map((i) => ({
+          name: i.name,
+          price: i.price,
+          halfPrice: i.halfPrice ?? null,
+          type: i.type === "nonveg" ? "nonveg" : "veg",
+          category: i.category || "Other",
+          inStock: i.inStock !== false
+        }));
+        applyMenuItems(items, data.name || client.name);
+      } catch {
+        applyMenuItems([], client.name);
       }
     }
 
-    loadMenu();
+    // आधी Firebase मधून लाईव्ह मेनू लोड करा; नसल्यास जुन्या JSON फाईलमधून दाखवा
+    onSnapshot(
+      doc(db, "menus", hotelId),
+      (snap) => {
+        if (snap.exists() && Array.isArray(snap.data().categories) && snap.data().categories.length > 0) {
+          applyMenuItems(normalizeFromCategories(snap.data().categories), client.name);
+        } else {
+          loadFallbackJson();
+        }
+      },
+      () => {
+        loadFallbackJson();
+      }
+    );
   </script>
 </body>
 </html>
