@@ -243,12 +243,7 @@
     .modal-box h3 { font-size: 18px; font-weight: 800; color: #0f172a; }
     .modal-sub { font-size: 13.5px; color: #475569; margin: 8px 0 14px; line-height: 1.5; }
 
-    .lang-row {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      margin-bottom: 10px;
-    }
+    .lang-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
     .lang-btn {
       padding: 6px 14px;
       border-radius: 999px;
@@ -259,11 +254,7 @@
       color: #334155;
       cursor: pointer;
     }
-    .lang-btn.active {
-      background: #4338ca;
-      border-color: #4338ca;
-      color: #fff;
-    }
+    .lang-btn.active { background: #4338ca; border-color: #4338ca; color: #fff; }
 
     .review-box {
       background: #f8fafc;
@@ -277,15 +268,7 @@
       min-height: 72px;
       margin-bottom: 6px;
     }
-
-    .copy-msg {
-      font-size: 12px;
-      font-weight: 700;
-      color: #059669;
-      min-height: 16px;
-      margin-bottom: 8px;
-    }
-
+    .copy-msg { font-size: 12px; font-weight: 700; color: #059669; min-height: 16px; margin-bottom: 8px; }
     .btn-shuffle {
       width: 100%;
       padding: 9px;
@@ -298,7 +281,6 @@
       cursor: pointer;
       margin-bottom: 9px;
     }
-
     .btn-copy-go {
       display: block;
       width: 100%;
@@ -314,7 +296,6 @@
       margin-bottom: 10px;
       box-shadow: 0 6px 14px rgba(234, 88, 12, 0.25);
     }
-
     .btn-ok-alert {
       width: 100%;
       padding: 11px;
@@ -370,12 +351,7 @@
     }
 
     /* Social Modal Grid */
-    .social-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin: 12px 0 10px;
-    }
+    .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 10px; }
     .social-card {
       display: flex;
       flex-direction: column;
@@ -452,7 +428,7 @@
       <div class="modal-stars">⚠️</div>
       <h3>Requests Temporarily Paused</h3>
       <p id="spamModalMsg" class="modal-sub">
-        Multiple requests were sent in a short time, so service buttons are paused temporarily. Please contact our staff directly for any assistance.
+        Multiple requests were sent within a short time, so service buttons on this table are paused. Please contact our staff directly for assistance.
       </p>
       <button id="spamCloseBtn" class="btn-ok-alert">OK, Got It</button>
     </div>
@@ -796,9 +772,8 @@
     const BILL_PAUSE_MS = 15 * 60 * 1000;      // Request Bill / Check-out नंतर 15 मिनिटे पॉज
     const SPAM_WINDOW_MS = 15 * 1000;          // 15 सेकंदांची विंडो
     const SPAM_MAX_REQS = 3;                   // 15 सेकंदात जास्तीत जास्त 3 रिक्वेस्ट
-    const SPAM_PAUSE_MS = 10 * 60 * 1000;      // 4थी रिक्वेस्ट आल्यास 10 मिनिटे ऑटो-पॉज
+    const SPAM_PAUSE_MS = 10 * 60 * 1000;      // बॅकएंडला 10 मिनिटे ऑटो-पॉज (टेक्स्टमध्ये वेळ दिसणार नाही)
 
-    // Progressive Cooldowns (सेकंदांत)
     const COOLDOWN_RULES = {
       clean:  [180, 300],        // 3 min, नंतर 5 min
       parcel: [180, 300],        // 3 min, नंतर 5 min
@@ -873,10 +848,9 @@
         remotePauseReason = "spam";
         remotePausedUntil = until;
 
-        spamModalMsg.textContent = "Multiple requests were sent within a short time, so service buttons on this table are paused for 10 minutes. Please contact our staff directly for assistance.";
+        spamModalMsg.textContent = "Multiple requests were sent within a short time, so service buttons on this table are paused. Please contact our staff directly for assistance.";
         spamModal.classList.add("show");
 
-        // Manager Dashboard ला Spam Detected अलर्ट पाठवणे
         setDoc(doc(db, "unit_status", unitDocId), {
           hotelId,
           serviceMode,
@@ -900,7 +874,6 @@
       const billPauseLeft = getBillPauseUntil() - now;
       const spamPauseLeft = getSpamPauseUntil() - now;
 
-      // जर मॅनेजरने OFF केले नसेल आणि 10 मिनिटांचा स्पॅम पॉज संपला असेल तर पुन्हा सामान्य
       const isManuallyOff = !isUnitActive && remotePauseReason !== "spam";
       const isSpamPaused = spamPauseLeft > 0;
       const isBillPaused = billPauseLeft > 0;
@@ -928,13 +901,12 @@
       if (isManuallyOff) {
         showStatus(`⛔ ${unitLabel} सध्या बंद (Inactive) आहे. कृपया स्टाफशी संपर्क साधा.`, "status-paused");
       } else if (isSpamPaused) {
-        showStatus(`⚠️ Multiple requests detected. Paused for ${formatRemaining(spamPauseLeft)}. Please contact our staff directly.`, "status-paused");
+        showStatus("⚠️ Multiple requests detected. Service buttons on this table are paused. Please contact our staff directly.", "status-paused");
       } else if (isBillPaused) {
         showStatus(`🧾 बिल रिक्वेस्ट पाठवली आहे. सर्व्हिस बटणे ${formatRemaining(billPauseLeft)} साठी पॉज आहेत. खाली तुम्ही आमचा रिव्ह्यू देऊ शकता.`, "status-accepted");
       }
     }
 
-    // मॅनेजर डॅशबोर्डवरून live ON/OFF आणि Spam Unlock स्टेटस वाचणे
     onSnapshot(doc(db, "unit_status", unitDocId), (snap) => {
       if (snap.exists()) {
         const d = snap.data();
@@ -942,7 +914,6 @@
         remotePauseReason = d.reason || "";
         remotePausedUntil = Number(d.pausedUntil || 0);
 
-        // मॅनेजरने स्वतः टेबल ON (Unlock) केल्यास लोकल पॉज आणि कूलडाऊन क्लिअर करा
         if (isUnitActive) {
           localStorage.removeItem(`${storagePrefix}spam_pause`);
           localStorage.removeItem(`${storagePrefix}bill_pause`);
@@ -957,7 +928,6 @@
       updateAllButtonsUI();
     });
 
-    // दर सेकंदाला बटनांचे टायमर अपडेट ठेवणे
     setInterval(updateAllButtonsUI, 1000);
     updateAllButtonsUI();
 
@@ -991,7 +961,6 @@
           return;
         }
 
-        // 15 सेकंदांत 4थी रिक्वेस्ट आली तर ऑटो-पॉज
         if (checkAndTriggerSpam()) {
           updateAllButtonsUI();
           return;
@@ -1043,10 +1012,8 @@
             watchRequest(docRef.id, label);
           }
 
-          // त्या एकाच बटनाला प्रोग्रेसिव्ह कूलडाऊन लावा
           setProgressiveCooldown(type);
 
-          // Request Bill किंवा Check-out नंतर सर्व्हिस बटणे 15 मिनिटे पॉज करा
           if (type === "bill" || type === "checkout") {
             localStorage.setItem(`${storagePrefix}bill_pause`, String(Date.now() + BILL_PAUSE_MS));
             openReviewModal(true);
