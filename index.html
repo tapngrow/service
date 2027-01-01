@@ -72,22 +72,39 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       color: #0f172a;
       text-decoration: none;
       transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
       box-shadow: 0 5px 12px rgba(15, 23, 42, 0.06);
       text-align: center;
       line-height: 1.25;
+      position: relative;
     }
     .action-btn:active { transform: scale(0.95); }
-    .action-btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+    .action-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+      filter: grayscale(0.25);
+    }
     .action-btn.full {
       grid-column: span 2;
       flex-direction: row;
       justify-content: center;
       padding: 13px 14px;
     }
+    .btn-timer {
+      font-size: 11px;
+      font-weight: 800;
+      color: #475569;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: none;
+    }
+    .action-btn.cooling .btn-timer { display: inline-block; }
+
     .icon-wrap {
       width: 46px;
       height: 46px;
@@ -124,6 +141,7 @@
     .status-pending   { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; }
     .status-accepted  { background: #eff6ff; border: 1.5px solid #60a5fa; color: #1e40af; }
     .status-completed { background: #ecfdf5; border: 1.5px solid #34d399; color: #065f46; }
+    .status-paused    { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
 
     .wifi-standalone {
       margin-top: 12px;
@@ -221,9 +239,9 @@
       from { opacity: 0; transform: scale(0.92); }
       to   { opacity: 1; transform: scale(1); }
     }
-    .modal-stars { font-size: 26px; margin-bottom: 4px; }
+    .modal-stars { font-size: 28px; margin-bottom: 6px; }
     .modal-box h3 { font-size: 18px; font-weight: 800; color: #0f172a; }
-    .modal-sub { font-size: 13px; color: #475569; margin: 6px 0 12px; line-height: 1.45; }
+    .modal-sub { font-size: 13.5px; color: #475569; margin: 8px 0 14px; line-height: 1.5; }
 
     .lang-row {
       display: flex;
@@ -297,6 +315,18 @@
       box-shadow: 0 6px 14px rgba(234, 88, 12, 0.25);
     }
 
+    .btn-ok-alert {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 12px;
+      background: #dc2626;
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
     /* Wi-Fi Modal */
     .wifi-info-box {
       background: #f0f9ff;
@@ -363,23 +393,12 @@
     }
     .social-card:active { transform: scale(0.95); }
     .social-card:only-child { grid-column: span 2; }
-    .social-logo {
-      width: 34px;
-      height: 34px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .social-logo svg {
-      width: 32px;
-      height: 32px;
-      display: block;
-    }
+    .social-logo { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; }
+    .social-logo svg { width: 32px; height: 32px; display: block; }
     .soc-ig { background: linear-gradient(135deg, #f58529 0%, #dd2a7b 50%, #8134af 100%); }
     .soc-wa { background: linear-gradient(135deg, #25d366 0%, #128c7e 100%); }
     .soc-fb { background: linear-gradient(135deg, #1877f2 0%, #0d47a1 100%); }
     .soc-mp { background: linear-gradient(135deg, #ea4335 0%, #c5221f 100%); }
-
     .no-social-msg {
       grid-column: span 2;
       padding: 14px;
@@ -425,6 +444,18 @@
     </div>
 
     <div class="footer">Powered by <span>Tap N Grow</span></div>
+  </div>
+
+  <!-- Spam Auto-Pause English Popup -->
+  <div id="spamModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-stars">⚠️</div>
+      <h3>Requests Temporarily Paused</h3>
+      <p id="spamModalMsg" class="modal-sub">
+        Multiple requests were sent in a short time, so service buttons are paused temporarily. Please contact our staff directly for any assistance.
+      </p>
+      <button id="spamCloseBtn" class="btn-ok-alert">OK, Got It</button>
+    </div>
   </div>
 
   <!-- Wi-Fi Popup Modal -->
@@ -497,7 +528,7 @@
     import { db, CLIENTS } from "./firebase-config.js";
     import { REVIEWS } from "./reviews.js";
     import {
-      collection, addDoc, doc, onSnapshot, serverTimestamp,
+      collection, addDoc, doc, setDoc, onSnapshot, serverTimestamp,
       query, where, getDocs, updateDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -516,7 +547,6 @@
     const unitLabel = isRoomMode ? `Room ${unitNo}` : `Table ${unitNo}`;
 
     const hasDigitalMenu = client.hasMenu === true;
-    // रूम मोडमध्ये फिजिकल मेनू कधीच दिसणार नाही; रेस्टॉरंटमध्ये physicalMenu: false ठेवल्यास तो लपवता येईल
     const showPhysicalMenu = !isRoomMode && client.physicalMenu !== false;
 
     if (isRoomMode) document.body.classList.add("room-theme");
@@ -529,12 +559,12 @@
     document.title = `${client.name} – ${unitLabel}`;
 
     const TABLE_SERVICES = [
-      { type: "waiter",  label: "Call Waiter",            emoji: "🧑‍🍳", tone: "tone-blue" },
-      { type: "bill",    label: "Request Bill",           emoji: "🧾",   tone: "tone-green" },
-      { type: "water",   label: "Need Water",             emoji: "💧",   tone: "tone-sky" },
-      { type: "clean",   label: "Clean Table",            emoji: "🧹",   tone: "tone-amber" },
-      { type: "cutlery", label: "Tissue / Cutlery",       emoji: "🍴",   tone: "tone-rose" },
-      { type: "parcel",  label: "Pack Leftovers",         emoji: "🥡",   tone: "tone-teal" }
+      { type: "waiter",  label: "Call Waiter",      emoji: "🧑‍🍳", tone: "tone-blue" },
+      { type: "bill",    label: "Request Bill",     emoji: "🧾",   tone: "tone-green" },
+      { type: "water",   label: "Need Water",       emoji: "💧",   tone: "tone-sky" },
+      { type: "clean",   label: "Clean Table",      emoji: "🧹",   tone: "tone-amber" },
+      { type: "cutlery", label: "Tissue / Cutlery", emoji: "🍴",   tone: "tone-rose" },
+      { type: "parcel",  label: "Pack Leftovers",   emoji: "🥡",   tone: "tone-teal" }
     ];
 
     const ROOM_SERVICES = [
@@ -549,7 +579,6 @@
 
     const grid = document.getElementById("servicesGrid");
 
-    // मेनू बटणे सर्वात वरच्या ओळीत आपोआप अलाईन करणे
     if (hasDigitalMenu) {
       const menuLink = document.createElement("a");
       const digitalFull = !showPhysicalMenu;
@@ -565,7 +594,7 @@
       physBtn.className = `action-btn tone-purple${physFull ? " full" : ""}`;
       physBtn.dataset.type = "menu";
       physBtn.dataset.label = "Need Physical Menu";
-      physBtn.innerHTML = `<div class="icon-wrap">📋</div><span>Need Physical Menu</span>`;
+      physBtn.innerHTML = `<div class="icon-wrap">📋</div><span>Need Physical Menu</span><span class="btn-timer"></span>`;
       grid.appendChild(physBtn);
     }
 
@@ -575,9 +604,15 @@
       btn.className = `action-btn ${svc.tone}${svc.full ? " full" : ""}`;
       btn.dataset.type = svc.type;
       btn.dataset.label = svc.label;
-      btn.innerHTML = `<div class="icon-wrap">${svc.emoji}</div><span>${svc.label}</span>`;
+      btn.innerHTML = `<div class="icon-wrap">${svc.emoji}</div><span>${svc.label}</span><span class="btn-timer"></span>`;
       grid.appendChild(btn);
     });
+
+    // Spam Modal Controls
+    const spamModal = document.getElementById("spamModal");
+    const spamModalMsg = document.getElementById("spamModalMsg");
+    document.getElementById("spamCloseBtn").addEventListener("click", () => spamModal.classList.remove("show"));
+    spamModal.addEventListener("click", (e) => { if (e.target === spamModal) spamModal.classList.remove("show"); });
 
     // Wi-Fi Modal Logic
     const wifiBtn = document.getElementById("wifiBtn");
@@ -634,12 +669,10 @@
       });
 
       wifiCloseBtn.addEventListener("click", () => wifiModal.classList.remove("show"));
-      wifiModal.addEventListener("click", (e) => {
-        if (e.target === wifiModal) wifiModal.classList.remove("show");
-      });
+      wifiModal.addEventListener("click", (e) => { if (e.target === wifiModal) wifiModal.classList.remove("show"); });
     }
 
-    // Social Media Modal Logic with Original Brand SVG Logos
+    // Social Media Modal Logic
     const followBtn = document.getElementById("followBtn");
     const socialModal = document.getElementById("socialModal");
     const socialGrid = document.getElementById("socialGrid");
@@ -648,36 +681,20 @@
     const socialData = client.social || {};
     const SOCIAL_ITEMS = [
       {
-        key: "instagram",
-        label: "Instagram",
-        cls: "soc-ig",
-        svg: `<svg viewBox="0 0 24 24" fill="white" aria-hidden="true">
-                <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2Zm0 1.8A3.95 3.95 0 0 0 3.8 7.75v8.5a3.95 3.95 0 0 0 3.95 3.95h8.5a3.95 3.95 0 0 0 3.95-3.95v-8.5a3.95 3.95 0 0 0-3.95-3.95h-8.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Zm5.25-2.05a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/>
-              </svg>`
+        key: "instagram", label: "Instagram", cls: "soc-ig",
+        svg: `<svg viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2Zm0 1.8A3.95 3.95 0 0 0 3.8 7.75v8.5a3.95 3.95 0 0 0 3.95 3.95h8.5a3.95 3.95 0 0 0 3.95-3.95v-8.5a3.95 3.95 0 0 0-3.95-3.95h-8.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Zm5.25-2.05a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg>`
       },
       {
-        key: "whatsapp",
-        label: "WhatsApp",
-        cls: "soc-wa",
-        svg: `<svg viewBox="0 0 24 24" fill="white" aria-hidden="true">
-                <path d="M12.04 2a9.94 9.94 0 0 0-8.5 15.1L2 22l5.04-1.32A9.94 9.94 0 1 0 12.04 2Zm0 1.8a8.14 8.14 0 1 1-4.18 15.12l-.3-.18-3 .78.8-2.92-.2-.3A8.14 8.14 0 0 1 12.04 3.8Zm4.5 11.4c-.25-.12-1.46-.72-1.68-.8-.23-.08-.39-.12-.55.12-.17.25-.64.8-.78.96-.15.17-.29.19-.54.06a6.68 6.68 0 0 1-1.97-1.22 7.4 7.4 0 0 1-1.36-1.7c-.14-.24-.01-.37.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05 0 1.2.88 2.37 1 2.53.12.17 1.73 2.64 4.19 3.7.59.25 1.04.4 1.4.52.59.18 1.12.16 1.54.1.47-.07 1.46-.6 1.66-1.18.21-.58.21-1.08.15-1.18-.06-.1-.22-.16-.47-.29Z"/>
-              </svg>`
+        key: "whatsapp", label: "WhatsApp", cls: "soc-wa",
+        svg: `<svg viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M12.04 2a9.94 9.94 0 0 0-8.5 15.1L2 22l5.04-1.32A9.94 9.94 0 1 0 12.04 2Zm0 1.8a8.14 8.14 0 1 1-4.18 15.12l-.3-.18-3 .78.8-2.92-.2-.3A8.14 8.14 0 0 1 12.04 3.8Zm4.5 11.4c-.25-.12-1.46-.72-1.68-.8-.23-.08-.39-.12-.55.12-.17.25-.64.8-.78.96-.15.17-.29.19-.54.06a6.68 6.68 0 0 1-1.97-1.22 7.4 7.4 0 0 1-1.36-1.7c-.14-.24-.01-.37.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05 0 1.2.88 2.37 1 2.53.12.17 1.73 2.64 4.19 3.7.59.25 1.04.4 1.4.52.59.18 1.12.16 1.54.1.47-.07 1.46-.6 1.66-1.18.21-.58.21-1.08.15-1.18-.06-.1-.22-.16-.47-.29Z"/></svg>`
       },
       {
-        key: "facebook",
-        label: "Facebook",
-        cls: "soc-fb",
-        svg: `<svg viewBox="0 0 24 24" fill="white" aria-hidden="true">
-                <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.33-.04-1.56-.14-2.86-.14C11.93 2 10 3.66 10 6.7v2.8H7v4h3V22h4v-8.5Z"/>
-              </svg>`
+        key: "facebook", label: "Facebook", cls: "soc-fb",
+        svg: `<svg viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.33-.04-1.56-.14-2.86-.14C11.93 2 10 3.66 10 6.7v2.8H7v4h3V22h4v-8.5Z"/></svg>`
       },
       {
-        key: "maps",
-        label: "Google Maps",
-        cls: "soc-mp",
-        svg: `<svg viewBox="0 0 24 24" fill="white" aria-hidden="true">
-                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"/>
-              </svg>`
+        key: "maps", label: "Google Maps", cls: "soc-mp",
+        svg: `<svg viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"/></svg>`
       }
     ];
 
@@ -701,9 +718,7 @@
 
     followBtn.addEventListener("click", () => socialModal.classList.add("show"));
     socialCloseBtn.addEventListener("click", () => socialModal.classList.remove("show"));
-    socialModal.addEventListener("click", (e) => {
-      if (e.target === socialModal) socialModal.classList.remove("show");
-    });
+    socialModal.addEventListener("click", (e) => { if (e.target === socialModal) socialModal.classList.remove("show"); });
 
     // Review Modal Logic
     const reviewUrl = (client.googleReviewUrl || "https://www.google.com").trim();
@@ -767,13 +782,41 @@
     });
 
     modalCloseBtn.addEventListener("click", () => reviewModal.classList.remove("show"));
-    reviewModal.addEventListener("click", (e) => {
-      if (e.target === reviewModal) reviewModal.classList.remove("show");
-    });
+    reviewModal.addEventListener("click", (e) => { if (e.target === reviewModal) reviewModal.classList.remove("show"); });
 
-    // Service Request Logic
+    // =========================================================================
+    // SMART ANTI-SPAM + PROGRESSIVE PER-BUTTON COOLDOWN + BILL PAUSE
+    // =========================================================================
     const statusBox = document.getElementById("statusBox");
+    const actionButtons = Array.from(grid.querySelectorAll("button.action-btn"));
+    const unitDocId = `${hotelId}_${serviceMode}_${unitNo}`;
+    const storagePrefix = `tng_v2_${unitDocId}_`;
+
+    // Timing rules (milliseconds)
+    const BILL_PAUSE_MS = 15 * 60 * 1000;      // Request Bill / Check-out नंतर 15 मिनिटे पॉज
+    const SPAM_WINDOW_MS = 15 * 1000;          // 15 सेकंदांची विंडो
+    const SPAM_MAX_REQS = 3;                   // 15 सेकंदात जास्तीत जास्त 3 रिक्वेस्ट
+    const SPAM_PAUSE_MS = 10 * 60 * 1000;      // 4थी रिक्वेस्ट आल्यास 10 मिनिटे ऑटो-पॉज
+
+    // Progressive Cooldowns (सेकंदांत)
+    const COOLDOWN_RULES = {
+      clean:  [180, 300],        // 3 min, नंतर 5 min
+      parcel: [180, 300],        // 3 min, नंतर 5 min
+      default: [90, 180, 300]    // 90 sec, नंतर 3 min, नंतर 5 min
+    };
+
     let unsubscribeStatus = null;
+    let isUnitActive = true;
+    let remotePauseReason = "";
+    let remotePausedUntil = 0;
+
+    function formatRemaining(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      if (m > 0) return `${m}:${String(s).padStart(2, "0")}`;
+      return `${s}s`;
+    }
 
     function showStatus(text, stateClass) {
       statusBox.style.display = "block";
@@ -781,14 +824,152 @@
       statusBox.textContent = text;
     }
 
+    function getLocalJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(storagePrefix + key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function setLocalJSON(key, val) {
+      try {
+        localStorage.setItem(storagePrefix + key, JSON.stringify(val));
+      } catch {}
+    }
+
+    function getButtonCooldownUntil(type) {
+      return Number(localStorage.getItem(`${storagePrefix}cd_${type}`) || 0);
+    }
+
+    function setProgressiveCooldown(type) {
+      const counts = getLocalJSON("counts", {});
+      const used = (counts[type] || 0) + 1;
+      counts[type] = used;
+      setLocalJSON("counts", counts);
+
+      const rule = COOLDOWN_RULES[type] || COOLDOWN_RULES.default;
+      const secs = rule[Math.min(used - 1, rule.length - 1)];
+      localStorage.setItem(`${storagePrefix}cd_${type}`, String(Date.now() + secs * 1000));
+    }
+
+    function getBillPauseUntil() {
+      return Number(localStorage.getItem(`${storagePrefix}bill_pause`) || 0);
+    }
+
+    function getSpamPauseUntil() {
+      const local = Number(localStorage.getItem(`${storagePrefix}spam_pause`) || 0);
+      return Math.max(local, remotePausedUntil || 0);
+    }
+
+    function checkAndTriggerSpam() {
+      const now = Date.now();
+      const recent = getLocalJSON("recent", []).filter((t) => now - t < SPAM_WINDOW_MS);
+      if (recent.length >= SPAM_MAX_REQS) {
+        const until = now + SPAM_PAUSE_MS;
+        localStorage.setItem(`${storagePrefix}spam_pause`, String(until));
+        setLocalJSON("recent", []);
+        remotePauseReason = "spam";
+        remotePausedUntil = until;
+
+        spamModalMsg.textContent = "Multiple requests were sent within a short time, so service buttons on this table are paused for 10 minutes. Please contact our staff directly for assistance.";
+        spamModal.classList.add("show");
+
+        // Manager Dashboard ला Spam Detected अलर्ट पाठवणे
+        setDoc(doc(db, "unit_status", unitDocId), {
+          hotelId,
+          serviceMode,
+          table: unitNo,
+          unitLabel,
+          active: false,
+          reason: "spam",
+          pausedUntil: until,
+          updatedAt: serverTimestamp()
+        }, { merge: true }).catch(() => {});
+
+        return true;
+      }
+      recent.push(now);
+      setLocalJSON("recent", recent);
+      return false;
+    }
+
+    function updateAllButtonsUI() {
+      const now = Date.now();
+      const billPauseLeft = getBillPauseUntil() - now;
+      const spamPauseLeft = getSpamPauseUntil() - now;
+
+      // जर मॅनेजरने OFF केले नसेल आणि 10 मिनिटांचा स्पॅम पॉज संपला असेल तर पुन्हा सामान्य
+      const isManuallyOff = !isUnitActive && remotePauseReason !== "spam";
+      const isSpamPaused = spamPauseLeft > 0;
+      const isBillPaused = billPauseLeft > 0;
+
+      actionButtons.forEach((btn) => {
+        const type = btn.dataset.type;
+        const timerEl = btn.querySelector(".btn-timer");
+        const cdLeft = getButtonCooldownUntil(type) - now;
+
+        if (isManuallyOff || isSpamPaused || isBillPaused) {
+          btn.disabled = true;
+          btn.classList.remove("cooling");
+          if (timerEl) timerEl.textContent = "";
+        } else if (cdLeft > 0) {
+          btn.disabled = true;
+          btn.classList.add("cooling");
+          if (timerEl) timerEl.textContent = `⏳ ${formatRemaining(cdLeft)}`;
+        } else {
+          btn.disabled = false;
+          btn.classList.remove("cooling");
+          if (timerEl) timerEl.textContent = "";
+        }
+      });
+
+      if (isManuallyOff) {
+        showStatus(`⛔ ${unitLabel} सध्या बंद (Inactive) आहे. कृपया स्टाफशी संपर्क साधा.`, "status-paused");
+      } else if (isSpamPaused) {
+        showStatus(`⚠️ Multiple requests detected. Paused for ${formatRemaining(spamPauseLeft)}. Please contact our staff directly.`, "status-paused");
+      } else if (isBillPaused) {
+        showStatus(`🧾 बिल रिक्वेस्ट पाठवली आहे. सर्व्हिस बटणे ${formatRemaining(billPauseLeft)} साठी पॉज आहेत. खाली तुम्ही आमचा रिव्ह्यू देऊ शकता.`, "status-accepted");
+      }
+    }
+
+    // मॅनेजर डॅशबोर्डवरून live ON/OFF आणि Spam Unlock स्टेटस वाचणे
+    onSnapshot(doc(db, "unit_status", unitDocId), (snap) => {
+      if (snap.exists()) {
+        const d = snap.data();
+        isUnitActive = d.active !== false;
+        remotePauseReason = d.reason || "";
+        remotePausedUntil = Number(d.pausedUntil || 0);
+
+        // मॅनेजरने स्वतः टेबल ON (Unlock) केल्यास लोकल पॉज आणि कूलडाऊन क्लिअर करा
+        if (isUnitActive) {
+          localStorage.removeItem(`${storagePrefix}spam_pause`);
+          localStorage.removeItem(`${storagePrefix}bill_pause`);
+          localStorage.removeItem(`${storagePrefix}recent`);
+          remotePausedUntil = 0;
+        }
+      } else {
+        isUnitActive = true;
+        remotePauseReason = "";
+        remotePausedUntil = 0;
+      }
+      updateAllButtonsUI();
+    });
+
+    // दर सेकंदाला बटनांचे टायमर अपडेट ठेवणे
+    setInterval(updateAllButtonsUI, 1000);
+    updateAllButtonsUI();
+
     function watchRequest(docId, label) {
       if (unsubscribeStatus) unsubscribeStatus();
       unsubscribeStatus = onSnapshot(doc(db, "service_requests", docId), (snap) => {
         if (!snap.exists()) return;
         const data = snap.data();
+        if (getBillPauseUntil() > Date.now() || getSpamPauseUntil() > Date.now() || !isUnitActive) return;
+
         const times = data.count || 1;
         const countText = times > 1 ? ` (${times} वेळा)` : "";
-
         if (data.status === "pending") {
           showStatus(`⏳ "${label}" रिक्वेस्ट पाठवली आहे${countText}. स्टाफची प्रतीक्षा आहे...`, "status-pending");
         } else if (data.status === "accepted") {
@@ -799,10 +980,22 @@
       });
     }
 
-    grid.querySelectorAll("button.action-btn").forEach((btn) => {
+    actionButtons.forEach((btn) => {
       btn.addEventListener("click", async () => {
+        const now = Date.now();
         const type = btn.dataset.type;
         const label = btn.dataset.label;
+
+        if (!isUnitActive || getSpamPauseUntil() > now || getBillPauseUntil() > now || getButtonCooldownUntil(type) > now) {
+          updateAllButtonsUI();
+          return;
+        }
+
+        // 15 सेकंदांत 4थी रिक्वेस्ट आली तर ऑटो-पॉज
+        if (checkAndTriggerSpam()) {
+          updateAllButtonsUI();
+          return;
+        }
 
         btn.disabled = true;
         showStatus(`⏳ "${label}" रिक्वेस्ट पाठवत आहे...`, "status-pending");
@@ -850,14 +1043,20 @@
             watchRequest(docRef.id, label);
           }
 
+          // त्या एकाच बटनाला प्रोग्रेसिव्ह कूलडाऊन लावा
+          setProgressiveCooldown(type);
+
+          // Request Bill किंवा Check-out नंतर सर्व्हिस बटणे 15 मिनिटे पॉज करा
           if (type === "bill" || type === "checkout") {
+            localStorage.setItem(`${storagePrefix}bill_pause`, String(Date.now() + BILL_PAUSE_MS));
             openReviewModal(true);
           }
+
+          updateAllButtonsUI();
         } catch (err) {
           console.error("Request error:", err);
           showStatus("❌ रिक्वेस्ट पाठवताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा.", "status-pending");
-        } finally {
-          setTimeout(() => { btn.disabled = false; }, 2000);
+          updateAllButtonsUI();
         }
       });
     });
