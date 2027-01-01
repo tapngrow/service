@@ -35,20 +35,6 @@
     }
     .topbar-left h1 { font-size: 19px; font-weight: 800; line-height: 1.25; }
     .topbar-left p { font-size: 12.5px; color: #dbeafe; margin-top: 3px; }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    .hotel-select {
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 700;
-      outline: none;
-      cursor: pointer;
-    }
-    .hotel-select option { color: #0f172a; background: #fff; }
     .sound-btn {
       padding: 8px 12px;
       border-radius: 10px;
@@ -275,22 +261,29 @@
       border-radius: 14px;
       background: #f8fafc;
     }
+    .invalid-box {
+      background: #fff;
+      border: 1.5px solid #fca5a5;
+      border-radius: 18px;
+      padding: 28px 18px;
+      text-align: center;
+      color: #991b1b;
+    }
+    .invalid-box h2 { font-size: 18px; margin-bottom: 8px; }
+    .invalid-box p { font-size: 13.5px; color: #475569; line-height: 1.5; }
     .footer { text-align: center; font-size: 12px; font-weight: 600; color: #64748b; padding: 4px 0 10px; }
     .footer span { color: #4f46e5; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="container" id="appRoot">
     <!-- Top Header -->
     <div class="topbar">
       <div class="topbar-left">
         <h1 id="hotelTitle">Manager Dashboard</h1>
         <p>लाईव्ह सर्व्हिस रिक्वेस्ट आणि टेबल/रूम कंट्रोल</p>
       </div>
-      <div class="topbar-actions">
-        <select id="hotelSelect" class="hotel-select" aria-label="Select Hotel"></select>
-        <button id="soundToggle" class="sound-btn active">🔔 Sound ON</button>
-      </div>
+      <button id="soundToggle" class="sound-btn active">🔔 Sound ON</button>
     </div>
 
     <!-- Error / Status Banner -->
@@ -358,14 +351,22 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const params = new URLSearchParams(window.location.search);
-    const clientKeys = Object.keys(CLIENTS);
-    let hotelId = (params.get("hotel") || clientKeys[0] || "shree").toLowerCase();
-    if (!CLIENTS[hotelId] && clientKeys.length > 0 && !params.get("hotel")) {
-      hotelId = clientKeys[0];
+    const hotelId = (params.get("hotel") || "").toLowerCase().trim();
+    const client = CLIENTS[hotelId];
+
+    // फक्त URL मधील वैध हॉटेलच उघडेल (दुसऱ्या हॉटेलचा डेटा कधीच दिसणार नाही)
+    if (!hotelId || !client) {
+      document.getElementById("appRoot").innerHTML = `
+        <div class="invalid-box">
+          <h2>⚠️ वैध हॉटेल लिंक नाही</h2>
+          <p>कृपया तुमच्या हॉटेलची बरोबर Manager URL वापरा.<br/>उदा.: <strong>?hotel=तुमचे-हॉटेल-नाव</strong></p>
+        </div>
+        <div class="footer">Powered by <span>Tap N Grow</span></div>
+      `;
+      throw new Error("Invalid or missing hotel ID");
     }
 
     const hotelTitle = document.getElementById("hotelTitle");
-    const hotelSelect = document.getElementById("hotelSelect");
     const soundToggle = document.getElementById("soundToggle");
     const alertBanner = document.getElementById("alertBanner");
     const ctrlMode = document.getElementById("ctrlMode");
@@ -377,10 +378,12 @@
     const statAccepted = document.getElementById("statAccepted");
     const statCompleted = document.getElementById("statCompleted");
 
+    hotelTitle.textContent = `${client.name} – Manager`;
+    document.title = `${client.name} – Manager Dashboard`;
+    ctrlMode.value = client.type === "room" ? "room" : "table";
+
     let currentFilter = "all";
     let soundEnabled = true;
-    let unsubRequests = null;
-    let unsubUnits = null;
     let allRequests = [];
     let isFirstLoad = true;
     let prevPendingSignature = new Map();
@@ -397,42 +400,6 @@
         }, 4000);
       }
     }
-
-    function setupHotelSelect() {
-      hotelSelect.innerHTML = "";
-      clientKeys.forEach((key) => {
-        const opt = document.createElement("option");
-        opt.value = key;
-        opt.textContent = CLIENTS[key].name || key.toUpperCase();
-        if (key === hotelId) opt.selected = true;
-        hotelSelect.appendChild(opt);
-      });
-      if (!clientKeys.includes(hotelId)) {
-        const opt = document.createElement("option");
-        opt.value = hotelId;
-        opt.textContent = hotelId.toUpperCase();
-        opt.selected = true;
-        hotelSelect.appendChild(opt);
-      }
-      updateHeaderTitle();
-    }
-
-    function updateHeaderTitle() {
-      const name = CLIENTS[hotelId]?.name || hotelId.toUpperCase();
-      hotelTitle.textContent = `${name} – Manager`;
-      document.title = `${name} – Manager Dashboard`;
-      ctrlMode.value = CLIENTS[hotelId]?.type === "room" ? "room" : "table";
-    }
-
-    hotelSelect.addEventListener("change", () => {
-      hotelId = hotelSelect.value;
-      const newUrl = `${window.location.pathname}?hotel=${encodeURIComponent(hotelId)}`;
-      window.history.replaceState({}, "", newUrl);
-      ctrlMsg.textContent = "";
-      alertBanner.className = "alert-banner";
-      updateHeaderTitle();
-      subscribeToHotel();
-    });
 
     // Sound Alert
     let audioCtx = null;
@@ -528,12 +495,11 @@
         await Promise.all(completed.map((r) => deleteDoc(doc(db, "service_requests", r.id))));
         showBanner(`✅ ${completed.length} Completed रिक्वेस्ट काढून टाकल्या.`, "info");
       } catch (err) {
-        console.error("Clear completed error:", err);
         showBanner(`❌ डिलीट करता आले नाही: ${err.message || "Firestore permission तपासा"}`, "error");
       }
     });
 
-    // Clear All Requests (for testing / reset)
+    // Clear All Requests
     document.getElementById("clearAllBtn").addEventListener("click", async () => {
       if (allRequests.length === 0) {
         showBanner("सध्या कोणत्याही रिक्वेस्ट नाहीत.", "info");
@@ -544,8 +510,7 @@
         await Promise.all(allRequests.map((r) => deleteDoc(doc(db, "service_requests", r.id))));
         showBanner(`✅ सर्व ${allRequests.length} रिक्वेस्ट डिलीट केल्या.`, "info");
       } catch (err) {
-        console.error("Clear all error:", err);
-        showBanner(`❌ सर्व रिक्वेस्ट डिलीट करता आल्या नाहीत: ${err.message || "Firestore Rules मध्ये delete परवानगी आहे का ते तपासा"}`, "error");
+        showBanner(`❌ डिलीट करता आले नाही: ${err.message || "Firestore Rules मध्ये delete परवानगी तपासा"}`, "error");
       }
     });
 
@@ -634,94 +599,82 @@
       });
     }
 
-    function subscribeToHotel() {
-      if (unsubRequests) { unsubRequests(); unsubRequests = null; }
-      if (unsubUnits) { unsubUnits(); unsubUnits = null; }
-      isFirstLoad = true;
-      prevPendingSignature = new Map();
+    // 1. Live Service Requests (फक्त याच hotelId च्या रिक्वेस्ट येतील)
+    const reqQ = query(collection(db, "service_requests"), where("hotelId", "==", hotelId));
+    onSnapshot(
+      reqQ,
+      (snap) => {
+        const items = [];
+        const newPendingSig = new Map();
+        let shouldAlert = false;
 
-      // 1. Live Service Requests
-      const reqQ = query(collection(db, "service_requests"), where("hotelId", "==", hotelId));
-      unsubRequests = onSnapshot(
-        reqQ,
-        (snap) => {
-          const items = [];
-          const newPendingSig = new Map();
-          let shouldAlert = false;
+        snap.forEach((d) => {
+          const data = d.data();
+          items.push({ id: d.id, ...data });
 
-          snap.forEach((d) => {
-            const data = d.data();
-            items.push({ id: d.id, ...data });
-
-            if (data.status === "pending") {
-              const c = data.count || 1;
-              newPendingSig.set(d.id, c);
-              if (!isFirstLoad) {
-                if (!prevPendingSignature.has(d.id) || c > prevPendingSignature.get(d.id)) {
-                  shouldAlert = true;
-                }
+          if (data.status === "pending") {
+            const c = data.count || 1;
+            newPendingSig.set(d.id, c);
+            if (!isFirstLoad) {
+              if (!prevPendingSignature.has(d.id) || c > prevPendingSignature.get(d.id)) {
+                shouldAlert = true;
               }
             }
-          });
-
-          items.sort((a, b) => getMillis(b.lastCalledAt || b.createdAt) - getMillis(a.lastCalledAt || a.createdAt));
-
-          allRequests = items;
-          prevPendingSignature = newPendingSig;
-          if (shouldAlert) playBeep();
-          isFirstLoad = false;
-          renderRequests();
-        },
-        (err) => {
-          console.error("Requests listener error:", err);
-          showBanner(`❌ रिक्वेस्ट लोड होताना त्रुटी: ${err.message}`, "error");
-        }
-      );
-
-      // 2. Paused / Spam Detected Units (with Auto-Expiry check)
-      const statusQ = query(collection(db, "unit_status"), where("hotelId", "==", hotelId));
-      unsubUnits = onSnapshot(
-        statusQ,
-        (snap) => {
-          const paused = [];
-          const now = Date.now();
-          snap.forEach((d) => {
-            const data = d.data();
-            const isExpiredSpam = data.reason === "spam" && data.pausedUntil && now > Number(data.pausedUntil);
-            if (data.active === false && !isExpiredSpam) {
-              paused.push(data);
-            }
-          });
-
-          if (paused.length === 0) {
-            pausedUnitsList.innerHTML = `<div style="font-size:12.5px;color:#059669;font-weight:700;">✅ सध्या सर्व टेबल्स/रूम्स चालू आहेत.</div>`;
-            return;
           }
+        });
 
-          pausedUnitsList.innerHTML = "";
-          paused.forEach((u) => {
-            const isSpam = u.reason === "spam";
-            const row = document.createElement("div");
-            row.className = `paused-item ${isSpam ? "spam" : "manual"}`;
-            row.innerHTML = `
-              <span>${isSpam ? "⚠️ Spam Detected / Paused" : "⛔ Manually Paused"}: ${u.unitLabel || u.table}</span>
-              <button class="btn-unlock-sm">ON / Unlock</button>
-            `;
-            row.querySelector("button").addEventListener("click", () => {
-              setUnitStatus(u.serviceMode || "table", String(u.table), true);
-            });
-            pausedUnitsList.appendChild(row);
-          });
-        },
-        (err) => {
-          console.error("Unit status listener error:", err);
-          showBanner(`❌ टेबल स्टेटस लोड होताना त्रुटी: ${err.message}`, "error");
+        items.sort((a, b) => getMillis(b.lastCalledAt || b.createdAt) - getMillis(a.lastCalledAt || a.createdAt));
+
+        allRequests = items;
+        prevPendingSignature = newPendingSig;
+        if (shouldAlert) playBeep();
+        isFirstLoad = false;
+        renderRequests();
+      },
+      (err) => {
+        showBanner(`❌ रिक्वेस्ट लोड होताना त्रुटी: ${err.message}`, "error");
+      }
+    );
+
+    // 2. Paused / Spam Detected Units (10 मिनिटांनंतर आपोआप क्लिअर)
+    const statusQ = query(collection(db, "unit_status"), where("hotelId", "==", hotelId));
+    onSnapshot(
+      statusQ,
+      (snap) => {
+        const paused = [];
+        const now = Date.now();
+        snap.forEach((d) => {
+          const data = d.data();
+          const isExpiredSpam = data.reason === "spam" && data.pausedUntil && now > Number(data.pausedUntil);
+          if (data.active === false && !isExpiredSpam) {
+            paused.push(data);
+          }
+        });
+
+        if (paused.length === 0) {
+          pausedUnitsList.innerHTML = `<div style="font-size:12.5px;color:#059669;font-weight:700;">✅ सध्या सर्व टेबल्स/रूम्स चालू आहेत.</div>`;
+          return;
         }
-      );
-    }
 
-    setupHotelSelect();
-    subscribeToHotel();
+        pausedUnitsList.innerHTML = "";
+        paused.forEach((u) => {
+          const isSpam = u.reason === "spam";
+          const row = document.createElement("div");
+          row.className = `paused-item ${isSpam ? "spam" : "manual"}`;
+          row.innerHTML = `
+            <span>${isSpam ? "⚠️ Spam Detected / Paused" : "⛔ Manually Paused"}: ${u.unitLabel || u.table}</span>
+            <button class="btn-unlock-sm">ON / Unlock</button>
+          `;
+          row.querySelector("button").addEventListener("click", () => {
+            setUnitStatus(u.serviceMode || "table", String(u.table), true);
+          });
+          pausedUnitsList.appendChild(row);
+        });
+      },
+      (err) => {
+        showBanner(`❌ टेबल स्टेटस लोड होताना त्रुटी: ${err.message}`, "error");
+      }
+    );
   </script>
 </body>
 </html>
