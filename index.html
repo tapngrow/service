@@ -492,7 +492,7 @@
     <div class="modal-box">
       <div class="modal-stars">⭐⭐⭐⭐⭐</div>
       <h3 id="modalTitle">धन्यवाद!</h3>
-      <p class="modal-sub" id="modalSub">तुम्हाला आमची सर्व्हिस कशी वाटली? तुमचा रिव्ह्यू शेअर करा. (Share your review)</p>
+      <p class="modal-sub" id="modalSub">तुम्हाला आमची सर्व्हिस कशी वाटली? आम्हाला रिव्ह्यू द्या. Share your feedback.</p>
 
       <div class="lang-row">
         <button class="lang-btn active" data-lang="en">English</button>
@@ -580,7 +580,7 @@
 
     const grid = document.getElementById("servicesGrid");
 
-    // View Digital Menu ही लिंक (<a>) आहे, त्यामुळे ती नेहमी Unpaused/चालू राहते
+    // View Digital Menu stays unpaused
     if (hasDigitalMenu) {
       const menuLink = document.createElement("a");
       const digitalFull = !showPhysicalMenu;
@@ -755,11 +755,11 @@
           ? "धन्यवाद! चेक-आउट रिक्वेस्ट पाठवली आहे"
           : "धन्यवाद! बिल रिक्वेस्ट पाठवली आहे";
         modalSub.textContent = isRoomMode
-          ? "Check-out request sent. कृपया खाली तुम्ही आम्हाला रिव्ह्यू द्या. (Please leave us a review below.)"
-          : "Request for bill sent. कृपया खाली तुम्ही आम्हाला रिव्ह्यू द्या. (Please leave us a review below.)";
+          ? "Check-out request sent. तुम्हाला आमची सर्व्हिस कशी वाटली? आम्हाला रिव्ह्यू द्या. Share your feedback."
+          : "Request for bill sent. तुम्हाला आमची सर्व्हिस कशी वाटली? आम्हाला रिव्ह्यू द्या. Share your feedback.";
       } else {
         modalTitle.textContent = "आमची सर्व्हिस कशी वाटली?";
-        modalSub.textContent = "तुम्हाला आमची सर्व्हिस कशी वाटली? तुमचा रिव्ह्यू शेअर करा. (Share your review)";
+        modalSub.textContent = "तुम्हाला आमची सर्व्हिस कशी वाटली? आम्हाला रिव्ह्यू द्या. Share your feedback.";
       }
       reviewTextEl.textContent = getRandomReview();
       reviewModal.classList.add("show");
@@ -794,7 +794,7 @@
     reviewModal.addEventListener("click", (e) => { if (e.target === reviewModal) reviewModal.classList.remove("show"); });
 
     // =========================================================================
-    // SMART ANTI-SPAM + PROGRESSIVE PER-BUTTON COOLDOWN + BILL PAUSE + MANUAL ACTIVATE REQUEST
+    // SMART ANTI-SPAM + PROGRESSIVE PER-BUTTON COOLDOWN + 15-MIN BILL PAUSE
     // =========================================================================
     const statusBox = document.getElementById("statusBox");
     const activateBtn = document.getElementById("activateBtn");
@@ -803,20 +803,21 @@
     const storagePrefix = `tng_v2_${unitDocId}_`;
 
     // Timing rules (milliseconds)
-    const BILL_PAUSE_MS = 15 * 60 * 1000;      // Request Bill / Check-out नंतर बॅकएंडला 15 मिनिटे पॉज
-    const SPAM_WINDOW_MS = 15 * 1000;          // 15 सेकंदांची विंडो
-    const SPAM_MAX_REQS = 3;                   // 15 सेकंदात जास्तीत जास्त 3 रिक्वेस्ट
-    const SPAM_PAUSE_MS = 15 * 60 * 1000;      // स्पॅममुळे बॅकएंडला 15 मिनिटे ऑटो-पॉज (टेक्स्टमध्ये वेळ दिसणार नाही)
-    const ACTIVATE_CD_MS = 2 * 60 * 1000;      // Activate विनंती बटनासाठी 2 मिनिटे कूलडाऊन
+    const BILL_PAUSE_MS = 15 * 60 * 1000;      // 15 minutes pause after Request Bill / Check-out
+    const SPAM_WINDOW_MS = 15 * 1000;          // 15-second window
+    const SPAM_MAX_REQS = 3;                   // Max 3 requests within 15 seconds
+    const SPAM_PAUSE_MS = 15 * 60 * 1000;      // 15 minutes auto-pause on spam (hidden from message text)
+    const ACTIVATE_CD_MS = 2 * 60 * 1000;      // 2-minute cooldown for Activate request button
 
     const COOLDOWN_RULES = {
-      clean:  [180, 300],        // 3 min, नंतर 5 min
-      parcel: [180, 300],        // 3 min, नंतर 5 min
-      default: [90, 180, 300]    // 90 sec, नंतर 3 min, नंतर 5 min
+      clean:  [180, 300],        // 3 min, then 5 min
+      parcel: [180, 300],        // 3 min, then 5 min
+      default: [90, 180, 300]    // 90 sec, then 3 min, then 5 min
     };
 
     let unsubscribeStatus = null;
     let isUnitActive = true;
+    let prevUnitActive = true;
     let remotePauseReason = "";
     let remotePausedUntil = 0;
 
@@ -910,7 +911,7 @@
       const spamPauseLeft = getSpamPauseUntil() - now;
 
       const isSpamPaused = spamPauseLeft > 0 || (!isUnitActive && remotePauseReason === "spam");
-      // फक्त मॅनेजरने स्वतः OFF/Pause केले असेल तरच isManuallyOff true राहील
+      // Only true when the manager manually turned OFF/Paused the unit
       const isManuallyOff = !isUnitActive && remotePauseReason === "manual" && !isSpamPaused;
       const isBillPaused = billPauseLeft > 0;
 
@@ -918,8 +919,10 @@
         const type = btn.dataset.type;
         const timerEl = btn.querySelector(".btn-timer");
         const cdLeft = getButtonCooldownUntil(type) - now;
+        // Keep Need Water / Water Bottle (type === "water") unpaused after Request Bill
+        const isPausedByBill = isBillPaused && type !== "water";
 
-        if (isManuallyOff || isSpamPaused || isBillPaused) {
+        if (isManuallyOff || isSpamPaused || isPausedByBill) {
           btn.disabled = true;
           btn.classList.remove("cooling");
           if (timerEl) timerEl.textContent = "";
@@ -937,11 +940,9 @@
       const activateUntil = Number(localStorage.getItem(`${storagePrefix}activate_cd`) || 0);
 
       if (isSpamPaused) {
-        // स्पॅममुळे पॉज असल्यास Contact Staff / Activate बटण अजिबात दिसणार नाही
         activateBtn.style.display = "none";
         showStatus("⚠️ Multiple requests detected. Service buttons on this table are paused. Please contact our staff directly.", "status-paused");
       } else if (isManuallyOff) {
-        // फक्त मॅनेजरकडून इनॲक्टिव्ह असल्यासच Activate विनंती बटण दिसेल
         showStatus(
           `⛔ ${unitLabel} सध्या बंद (Inactive) आहे. कृपया स्टाफशी संपर्क साधा. | ${unitLabel} is currently inactive. Please contact our staff.`,
           "status-paused"
@@ -956,7 +957,7 @@
         }
       } else if (isBillPaused) {
         activateBtn.style.display = "none";
-        showStatus("🧾 बिल रिक्वेस्ट पाठवली आहे. खाली तुम्ही आम्हाला रिव्ह्यू देऊ शकता. | Request for bill sent. Share your feedback.", "status-accepted");
+        showStatus("🧾 बिल रिक्वेस्ट पाठवली आहे. तुम्हाला आमची सर्व्हिस कशी वाटली? आम्हाला रिव्ह्यू द्या. | Request for bill sent. Share your feedback.", "status-accepted");
       } else {
         activateBtn.style.display = "none";
       }
@@ -965,19 +966,23 @@
     onSnapshot(doc(db, "unit_status", unitDocId), (snap) => {
       if (snap.exists()) {
         const d = snap.data();
-        isUnitActive = d.active !== false;
+        const nextActive = d.active !== false;
         remotePauseReason = d.reason || "";
         remotePausedUntil = Number(d.pausedUntil || 0);
 
-        if (isUnitActive) {
+        // Clear local pauses ONLY when manager transitions unit from paused (false) to ON (true)
+        if (!prevUnitActive && nextActive) {
           localStorage.removeItem(`${storagePrefix}spam_pause`);
           localStorage.removeItem(`${storagePrefix}bill_pause`);
           localStorage.removeItem(`${storagePrefix}recent`);
           localStorage.removeItem(`${storagePrefix}activate_cd`);
           remotePausedUntil = 0;
         }
+        isUnitActive = nextActive;
+        prevUnitActive = nextActive;
       } else {
         isUnitActive = true;
+        prevUnitActive = true;
         remotePauseReason = "";
         remotePausedUntil = 0;
       }
@@ -987,7 +992,7 @@
     setInterval(updateAllButtonsUI, 1000);
     updateAllButtonsUI();
 
-    // मॅनेजरकडून बंद असलेल्या टेबल/रूमवरून "Request to Activate" पाठवणे
+    // Send "Request to Activate" only when manually paused by manager
     activateBtn.addEventListener("click", async () => {
       if (!(!isUnitActive && remotePauseReason === "manual")) return;
       if (getSpamPauseUntil() > Date.now()) return;
@@ -1028,11 +1033,11 @@
         const times = data.count || 1;
         const countText = times > 1 ? ` (${times} वेळा)` : "";
         if (data.status === "pending") {
-          showStatus(`⏳ "${label}" रिक्वेस्ट पाठवली आहे${countText}. स्टाफची प्रतीक्षा आहे...`, "status-pending");
+          showStatus(`⏳ "${label}" रिक्वेस्ट पाठवली आहे${countText}. आम्ही तुमच्या रिक्वेस्टवर काम करत आहोत... | Request sent. We are working on your request.`, "status-pending");
         } else if (data.status === "accepted") {
-          showStatus(`✅ स्टाफ येत आहे: ${label}${countText}!`, "status-accepted");
+          showStatus(`✅ स्टाफ येत आहे: ${label}${countText}! | Staff is coming for your request.`, "status-accepted");
         } else if (data.status === "completed") {
-          showStatus(`🎉 पूर्ण झाले! तुमची "${label}" रिक्वेस्ट कम्प्लीट झाली.`, "status-completed");
+          showStatus(`🎉 पूर्ण झाले! तुमची "${label}" रिक्वेस्ट कम्प्लीट झाली. | Request completed.`, "status-completed");
         }
       });
     }
@@ -1042,8 +1047,9 @@
         const now = Date.now();
         const type = btn.dataset.type;
         const label = btn.dataset.label;
+        const billBlocked = getBillPauseUntil() > now && type !== "water";
 
-        if (!isUnitActive || getSpamPauseUntil() > now || getBillPauseUntil() > now || getButtonCooldownUntil(type) > now) {
+        if (!isUnitActive || getSpamPauseUntil() > now || billBlocked || getButtonCooldownUntil(type) > now) {
           updateAllButtonsUI();
           return;
         }
@@ -1054,7 +1060,7 @@
         }
 
         btn.disabled = true;
-        showStatus(`⏳ "${label}" रिक्वेस्ट पाठवत आहे...`, "status-pending");
+        showStatus(`⏳ "${label}" रिक्वेस्ट पाठवत आहे... | Sending request...`, "status-pending");
 
         try {
           const q = query(
