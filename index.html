@@ -143,6 +143,30 @@
     .status-completed { background: #ecfdf5; border: 1.5px solid #34d399; color: #065f46; }
     .status-paused    { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
 
+    .activate-btn {
+      margin-top: 10px;
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 14px rgba(29, 78, 216, 0.25);
+    }
+    .activate-btn:active { transform: scale(0.97); }
+    .activate-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
     .wifi-standalone {
       margin-top: 12px;
       width: 100%;
@@ -414,6 +438,7 @@
     <div class="body">
       <div class="grid" id="servicesGrid"></div>
       <div id="statusBox" class="status-box"></div>
+      <button id="activateBtn" class="activate-btn">🔔 Contact Staff / Activate करा</button>
       <button id="wifiBtn" class="wifi-standalone">📶 Free Wi-Fi</button>
       <button id="rateBtn" class="rate-standalone">⭐ Rate Us on Google</button>
       <button id="followBtn" class="social-standalone">📱 Follow on Social Media</button>
@@ -769,9 +794,10 @@
     reviewModal.addEventListener("click", (e) => { if (e.target === reviewModal) reviewModal.classList.remove("show"); });
 
     // =========================================================================
-    // SMART ANTI-SPAM + PROGRESSIVE PER-BUTTON COOLDOWN + BILL PAUSE
+    // SMART ANTI-SPAM + PROGRESSIVE PER-BUTTON COOLDOWN + BILL PAUSE + MANUAL ACTIVATE REQUEST
     // =========================================================================
     const statusBox = document.getElementById("statusBox");
+    const activateBtn = document.getElementById("activateBtn");
     const actionButtons = Array.from(grid.querySelectorAll("button.action-btn"));
     const unitDocId = `${hotelId}_${serviceMode}_${unitNo}`;
     const storagePrefix = `tng_v2_${unitDocId}_`;
@@ -780,7 +806,8 @@
     const BILL_PAUSE_MS = 15 * 60 * 1000;      // Request Bill / Check-out नंतर बॅकएंडला 15 मिनिटे पॉज
     const SPAM_WINDOW_MS = 15 * 1000;          // 15 सेकंदांची विंडो
     const SPAM_MAX_REQS = 3;                   // 15 सेकंदात जास्तीत जास्त 3 रिक्वेस्ट
-    const SPAM_PAUSE_MS = 10 * 60 * 1000;      // बॅकएंडला 10 मिनिटे ऑटो-पॉज (टेक्स्टमध्ये वेळ दिसणार नाही)
+    const SPAM_PAUSE_MS = 15 * 60 * 1000;      // स्पॅममुळे बॅकएंडला 15 मिनिटे ऑटो-पॉज (टेक्स्टमध्ये वेळ दिसणार नाही)
+    const ACTIVATE_CD_MS = 2 * 60 * 1000;      // Activate विनंती बटनासाठी 2 मिनिटे कूलडाऊन
 
     const COOLDOWN_RULES = {
       clean:  [180, 300],        // 3 min, नंतर 5 min
@@ -882,8 +909,9 @@
       const billPauseLeft = getBillPauseUntil() - now;
       const spamPauseLeft = getSpamPauseUntil() - now;
 
-      const isManuallyOff = !isUnitActive && remotePauseReason !== "spam";
-      const isSpamPaused = spamPauseLeft > 0;
+      const isSpamPaused = spamPauseLeft > 0 || (!isUnitActive && remotePauseReason === "spam");
+      // फक्त मॅनेजरने स्वतः OFF/Pause केले असेल तरच isManuallyOff true राहील
+      const isManuallyOff = !isUnitActive && remotePauseReason === "manual" && !isSpamPaused;
       const isBillPaused = billPauseLeft > 0;
 
       actionButtons.forEach((btn) => {
@@ -906,12 +934,31 @@
         }
       });
 
-      if (isManuallyOff) {
-        showStatus(`⛔ ${unitLabel} सध्या बंद (Inactive) आहे. कृपया स्टाफशी संपर्क साधा.`, "status-paused");
-      } else if (isSpamPaused) {
+      const activateUntil = Number(localStorage.getItem(`${storagePrefix}activate_cd`) || 0);
+
+      if (isSpamPaused) {
+        // स्पॅममुळे पॉज असल्यास Contact Staff / Activate बटण अजिबात दिसणार नाही
+        activateBtn.style.display = "none";
         showStatus("⚠️ Multiple requests detected. Service buttons on this table are paused. Please contact our staff directly.", "status-paused");
+      } else if (isManuallyOff) {
+        // फक्त मॅनेजरकडून इनॲक्टिव्ह असल्यासच Activate विनंती बटण दिसेल
+        showStatus(
+          `⛔ ${unitLabel} सध्या बंद (Inactive) आहे. कृपया स्टाफशी संपर्क साधा. | ${unitLabel} is currently inactive. Please contact our staff.`,
+          "status-paused"
+        );
+        activateBtn.style.display = "flex";
+        if (activateUntil > now) {
+          activateBtn.disabled = true;
+          activateBtn.textContent = "✅ विनंती पाठवली आहे | Request Sent to Staff";
+        } else {
+          activateBtn.disabled = false;
+          activateBtn.textContent = "🔔 Contact Staff / Activate करा";
+        }
       } else if (isBillPaused) {
+        activateBtn.style.display = "none";
         showStatus("🧾 बिल रिक्वेस्ट पाठवली आहे. खाली तुम्ही आम्हाला रिव्ह्यू देऊ शकता. | Request for bill sent. You can leave us a review below.", "status-accepted");
+      } else {
+        activateBtn.style.display = "none";
       }
     }
 
@@ -926,6 +973,7 @@
           localStorage.removeItem(`${storagePrefix}spam_pause`);
           localStorage.removeItem(`${storagePrefix}bill_pause`);
           localStorage.removeItem(`${storagePrefix}recent`);
+          localStorage.removeItem(`${storagePrefix}activate_cd`);
           remotePausedUntil = 0;
         }
       } else {
@@ -938,6 +986,37 @@
 
     setInterval(updateAllButtonsUI, 1000);
     updateAllButtonsUI();
+
+    // मॅनेजरकडून बंद असलेल्या टेबल/रूमवरून "Request to Activate" पाठवणे
+    activateBtn.addEventListener("click", async () => {
+      if (!(!isUnitActive && remotePauseReason === "manual")) return;
+      if (getSpamPauseUntil() > Date.now()) return;
+      if (Number(localStorage.getItem(`${storagePrefix}activate_cd`) || 0) > Date.now()) return;
+
+      activateBtn.disabled = true;
+      activateBtn.textContent = "⏳ पाठवत आहे... | Sending...";
+
+      try {
+        await addDoc(collection(db, "service_requests"), {
+          hotelId,
+          serviceMode,
+          table: unitNo,
+          unitLabel,
+          type: "activate",
+          label: `Request to Activate ${unitLabel}`,
+          status: "pending",
+          count: 1,
+          createdAt: serverTimestamp(),
+          lastCalledAt: serverTimestamp()
+        });
+        localStorage.setItem(`${storagePrefix}activate_cd`, String(Date.now() + ACTIVATE_CD_MS));
+        activateBtn.textContent = "✅ विनंती पाठवली आहे | Request Sent to Staff";
+      } catch (err) {
+        console.error("Activate request error:", err);
+        activateBtn.disabled = false;
+        activateBtn.textContent = "🔔 Contact Staff / Activate करा";
+      }
+    });
 
     function watchRequest(docId, label) {
       if (unsubscribeStatus) unsubscribeStatus();
