@@ -136,7 +136,7 @@
       font-weight: 600;
       text-align: center;
       display: none;
-      line-height: 1.4;
+      line-height: 1.45;
     }
     .status-pending   { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; }
     .status-accepted  { background: #eff6ff; border: 1.5px solid #60a5fa; color: #1e40af; }
@@ -555,6 +555,7 @@
 
     const grid = document.getElementById("servicesGrid");
 
+    // View Digital Menu ही लिंक (<a>) आहे, त्यामुळे ती नेहमी Unpaused/चालू राहते
     if (hasDigitalMenu) {
       const menuLink = document.createElement("a");
       const digitalFull = !showPhysicalMenu;
@@ -724,10 +725,17 @@
 
     function openReviewModal(fromBill = false) {
       copyMsg.textContent = "";
-      modalTitle.textContent = fromBill
-        ? (isRoomMode ? "धन्यवाद! चेक-आउट रिक्वेस्ट गेली आहे" : "धन्यवाद! बिल रिक्वेस्ट गेली आहे")
-        : "आमची सर्व्हिस कशी वाटली?";
-      modalSub.textContent = "तुम्हाला आमची सर्व्हिस कशी वाटली? तुमचा रिव्ह्यू शेअर करा. (Share your review)";
+      if (fromBill) {
+        modalTitle.textContent = isRoomMode
+          ? "धन्यवाद! चेक-आउट रिक्वेस्ट पाठवली आहे"
+          : "धन्यवाद! बिल रिक्वेस्ट पाठवली आहे";
+        modalSub.textContent = isRoomMode
+          ? "Check-out request sent. कृपया खाली तुम्ही आम्हाला रिव्ह्यू द्या. (Please leave us a review below.)"
+          : "Request for bill sent. कृपया खाली तुम्ही आम्हाला रिव्ह्यू द्या. (Please leave us a review below.)";
+      } else {
+        modalTitle.textContent = "आमची सर्व्हिस कशी वाटली?";
+        modalSub.textContent = "तुम्हाला आमची सर्व्हिस कशी वाटली? तुमचा रिव्ह्यू शेअर करा. (Share your review)";
+      }
       reviewTextEl.textContent = getRandomReview();
       reviewModal.classList.add("show");
     }
@@ -769,7 +777,7 @@
     const storagePrefix = `tng_v2_${unitDocId}_`;
 
     // Timing rules (milliseconds)
-    const BILL_PAUSE_MS = 15 * 60 * 1000;      // Request Bill / Check-out नंतर 15 मिनिटे पॉज
+    const BILL_PAUSE_MS = 15 * 60 * 1000;      // Request Bill / Check-out नंतर बॅकएंडला 15 मिनिटे पॉज
     const SPAM_WINDOW_MS = 15 * 1000;          // 15 सेकंदांची विंडो
     const SPAM_MAX_REQS = 3;                   // 15 सेकंदात जास्तीत जास्त 3 रिक्वेस्ट
     const SPAM_PAUSE_MS = 10 * 60 * 1000;      // बॅकएंडला 10 मिनिटे ऑटो-पॉज (टेक्स्टमध्ये वेळ दिसणार नाही)
@@ -903,7 +911,7 @@
       } else if (isSpamPaused) {
         showStatus("⚠️ Multiple requests detected. Service buttons on this table are paused. Please contact our staff directly.", "status-paused");
       } else if (isBillPaused) {
-        showStatus(`🧾 बिल रिक्वेस्ट पाठवली आहे. सर्व्हिस बटणे ${formatRemaining(billPauseLeft)} साठी पॉज आहेत. खाली तुम्ही आमचा रिव्ह्यू देऊ शकता.`, "status-accepted");
+        showStatus("🧾 बिल रिक्वेस्ट पाठवली आहे. खाली तुम्ही आम्हाला रिव्ह्यू देऊ शकता. | Request for bill sent. You can leave us a review below.", "status-accepted");
       }
     }
 
