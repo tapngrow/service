@@ -3,438 +3,735 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Manager Dashboard</title>
+  <title>Manager Dashboard – Tap N Grow</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
     body {
       min-height: 100vh;
-      background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 45%, #f1f5f9 100%);
+      background: #f1f5f9;
       color: #0f172a;
-      padding: 20px;
+      padding: 12px;
     }
-    .container { max-width: 1060px; margin: 0 auto; }
-
-    .header-card {
-      background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 60%, #6d28d9 100%);
-      color: #fff;
-      border-radius: 22px;
-      padding: 22px 24px;
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
       display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      box-shadow: 0 14px 32px rgba(67, 56, 202, 0.22);
-      margin-bottom: 18px;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(30, 27, 75, 0.2);
     }
-    .header-info h1 { font-size: 22px; font-weight: 800; }
-    .live-pill {
-      display: inline-flex;
+    .topbar-left h1 {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .topbar-left p {
+      font-size: 12.5px;
+      color: #dbeafe;
+      margin-top: 3px;
+    }
+    .topbar-actions {
+      display: flex;
       align-items: center;
-      gap: 7px;
-      margin-top: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #e0e7ff;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .live-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #4ade80;
-      box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.25);
+    .hotel-select {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
     }
-
+    .hotel-select option { color: #0f172a; background: #fff; }
     .sound-btn {
-      background: #fff;
-      color: #312e81;
-      border: none;
-      padding: 11px 18px;
-      border-radius: 12px;
-      font-size: 14px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
     }
-    .sound-btn.active { background: #10b981; color: #fff; }
+    .sound-btn.active {
+      background: #16a34a;
+      border-color: #16a34a;
+    }
 
-    .stats {
+    /* Stats */
+    .stats-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
     }
-    @media (max-width: 680px) { .stats { grid-template-columns: repeat(2, 1fr); } }
     .stat-card {
       background: #fff;
       border-radius: 16px;
-      padding: 14px 16px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-      border-top: 4px solid #6366f1;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
     }
-    .stat-card.pending  { border-top-color: #f59e0b; }
-    .stat-card.accepted { border-top-color: #2563eb; }
-    .stat-card.urgent   { border-top-color: #dc2626; }
-    .stat-label { font-size: 12px; font-weight: 600; color: #64748b; }
-    .stat-num { font-size: 26px; font-weight: 800; margin-top: 4px; color: #0f172a; }
-
-    .filter-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 18px;
+    .stat-num {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.1;
     }
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
-    .filter-btn, .mode-btn {
-      border: 1.5px solid #cbd5e1;
-      background: #fff;
-      color: #334155;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 13px;
+    .stat-label {
+      font-size: 11.5px;
       font-weight: 700;
-      cursor: pointer;
+      color: #64748b;
+      margin-top: 4px;
     }
-    .filter-btn.active { background: #4338ca; border-color: #4338ca; color: #fff; }
-    .mode-btn.active   { background: #0f766e; border-color: #0f766e; color: #fff; }
+    .stat-pending .stat-num { color: #d97706; }
+    .stat-accepted .stat-num { color: #2563eb; }
+    .stat-completed .stat-num { color: #059669; }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 15px;
-    }
-    .req-card {
+    /* Control Panel */
+    .panel {
       background: #fff;
+      border: 1px solid #e2e8f0;
       border-radius: 18px;
-      padding: 18px;
-      border: 1.5px solid #e2e8f0;
-      border-left: 6px solid #f59e0b;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
-      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.25s ease;
+      padding: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
     }
-    .req-card.is-room { border-left-color: #0d9488; }
-    .req-card.accepted { border-left-color: #2563eb; background: #f8fbff; }
-    .req-card.repeat-2 { background: #fff7ed; border-color: #fdba74; border-left-color: #ea580c; }
-    .req-card.repeat-3 {
-      background: #fef2f2;
-      border-color: #fca5a5;
-      border-left-color: #dc2626;
-      animation: urgentPulse 1.8s ease-in-out infinite;
+    .panel h2 {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 10px;
     }
-    @keyframes urgentPulse {
-      0%, 100% { box-shadow: 0 6px 16px rgba(220, 38, 38, 0.14); }
-      50% { box-shadow: 0 8px 24px rgba(220, 38, 38, 0.36); }
-    }
-
-    .req-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .table-tag { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .mode-pill { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; text-transform: uppercase; }
-    .pill-table { background: #e0e7ff; color: #3730a3; }
-    .pill-room  { background: #ccfbf1; color: #115e59; }
-    .count-badge { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; color: #fff; }
-    .badge-orange { background: #ea580c; }
-    .badge-red    { background: #dc2626; }
-    .time { font-size: 12px; color: #64748b; font-weight: 600; white-space: nowrap; }
-
-    .req-body { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .req-emoji {
-      font-size: 23px;
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: #f1f5f9;
+    .ctrl-row {
       display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
     }
-    .req-card.repeat-2 .req-emoji { background: #ffedd5; }
-    .req-card.repeat-3 .req-emoji { background: #fee2e2; }
-    .label { font-size: 15px; font-weight: 700; color: #1e293b; }
-    .req-card.repeat-3 .label { color: #991b1b; }
-    .status-text { font-size: 12px; font-weight: 600; color: #64748b; margin-top: 2px; }
-
-    .btns { display: flex; gap: 9px; }
-    .btns button {
-      flex: 1;
-      padding: 10px;
+    .ctrl-row select,
+    .ctrl-row input {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 600;
+      outline: none;
+      background: #f8fafc;
+    }
+    .ctrl-row input { width: 130px; }
+    .btn-on, .btn-off {
+      padding: 9px 14px;
       border: none;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn-on { background: #16a34a; }
+    .btn-off { background: #dc2626; }
+    .ctrl-msg {
+      margin-top: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      min-height: 16px;
+    }
+    .paused-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .paused-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .paused-item.spam {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #991b1b;
+    }
+    .paused-item.manual {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      color: #334155;
+    }
+    .btn-unlock-sm {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 8px;
+      background: #16a34a;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Filter Tabs */
+    .tabs-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #4338ca;
+      border-color: #4338ca;
+      color: #fff;
+    }
+    .clear-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Request Cards */
+    .req-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .req-card {
+      border-radius: 16px;
+      padding: 13px;
+      border: 1.5px solid #e2e8f0;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .req-card.status-pending {
+      border-color: #fcd34d;
+      background: #fffbeb;
+    }
+    .req-card.status-accepted {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+    .req-card.status-completed {
+      border-color: #a7f3d0;
+      background: #ecfdf5;
+      opacity: 0.88;
+    }
+    .req-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .unit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #1e1b4b;
+      color: #fff;
+    }
+    .unit-pill.room { background: #0369a1; }
+    .status-badge {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+    .badge-accepted { background: #dbeafe; color: #1e40af; }
+    .badge-completed { background: #d1fae5; color: #065f46; }
+
+    .req-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .req-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .count-tag {
+      background: #dc2626;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+    .req-time {
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .req-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .btn-act {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
     }
     .btn-accept { background: #2563eb; color: #fff; }
-    .btn-done   { background: #10b981; color: #fff; }
+    .btn-complete { background: #16a34a; color: #fff; }
+    .btn-delete { background: #e2e8f0; color: #475569; margin-left: auto; }
 
-    .empty {
-      background: #fff;
-      border-radius: 20px;
-      padding: 46px 20px;
+    .empty-state {
       text-align: center;
+      padding: 28px 12px;
       color: #64748b;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 14px;
+      background: #f8fafc;
     }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      padding: 4px 0 10px;
+    }
+    .footer span { color: #4f46e5; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header-card">
-      <div class="header-info">
-        <h1 id="title">Live Service Dashboard</h1>
-        <div class="live-pill">
-          <span class="live-dot"></span>
-          <span id="subtitle">Live connected • Waiting for requests...</span>
-        </div>
+    <!-- Top Header -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="hotelTitle">Manager Dashboard</h1>
+        <p>लाईव्ह सर्व्हिस रिक्वेस्ट आणि टेबल/रूम कंट्रोल</p>
       </div>
-      <button id="soundBtn" class="sound-btn">🔔 Enable Alert Sound</button>
+      <div class="topbar-actions">
+        <select id="hotelSelect" class="hotel-select" aria-label="Select Hotel"></select>
+        <button id="soundToggle" class="sound-btn active">🔔 Sound ON</button>
+      </div>
     </div>
 
-    <div class="stats">
-      <div class="stat-card">
-        <div class="stat-label">एकूण Active</div>
-        <div class="stat-num" id="statTotal">0</div>
-      </div>
-      <div class="stat-card pending">
-        <div class="stat-label">Pending (नवीन)</div>
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card stat-pending">
         <div class="stat-num" id="statPending">0</div>
+        <div class="stat-label">Pending</div>
       </div>
-      <div class="stat-card accepted">
-        <div class="stat-label">Accepted (चालू)</div>
+      <div class="stat-card stat-accepted">
         <div class="stat-num" id="statAccepted">0</div>
+        <div class="stat-label">In Progress</div>
       </div>
-      <div class="stat-card urgent">
-        <div class="stat-label">Urgent (2×+ कॉल)</div>
-        <div class="stat-num" id="statUrgent">0</div>
-      </div>
-    </div>
-
-    <div class="filter-row">
-      <div class="filters" id="statusFilters">
-        <button class="filter-btn active" data-filter="all">All Active</button>
-        <button class="filter-btn" data-filter="pending">Pending</button>
-        <button class="filter-btn" data-filter="accepted">Accepted</button>
-        <button class="filter-btn" data-filter="urgent">Urgent (2×+)</button>
-      </div>
-      <div class="filters" id="modeFilters" style="display: none;">
-        <button class="mode-btn active" data-mode="all">All</button>
-        <button class="mode-btn" data-mode="table">🪑 Tables</button>
-        <button class="mode-btn" data-mode="room">🛏️ Rooms</button>
+      <div class="stat-card stat-completed">
+        <div class="stat-num" id="statCompleted">0</div>
+        <div class="stat-label">Completed</div>
       </div>
     </div>
 
-    <div id="requestsGrid" class="grid"></div>
-    <div id="emptyState" class="empty">✨ No active requests right now.</div>
+    <!-- Table / Room ON-OFF & Spam Alerts -->
+    <div class="panel">
+      <h2>Table / Room Control &amp; Spam Alerts</h2>
+      <div class="ctrl-row">
+        <select id="ctrlMode">
+          <option value="table">Table</option>
+          <option value="room">Room</option>
+        </select>
+        <input id="ctrlUnitNo" type="text" placeholder="No. (e.g. 1, 101)" />
+        <button id="btnUnitOn" class="btn-on">ON / Unlock</button>
+        <button id="btnUnitOff" class="btn-off">OFF / Pause</button>
+      </div>
+      <div id="ctrlMsg" class="ctrl-msg"></div>
+      <div id="pausedUnitsList" class="paused-list"></div>
+    </div>
+
+    <!-- Live Service Requests -->
+    <div class="panel">
+      <div class="tabs-row">
+        <div class="tabs" id="filterTabs">
+          <button class="tab-btn active" data-filter="all">All</button>
+          <button class="tab-btn" data-filter="pending">Pending</button>
+          <button class="tab-btn" data-filter="accepted">Accepted</button>
+          <button class="tab-btn" data-filter="completed">Completed</button>
+        </div>
+        <button id="clearCompletedBtn" class="clear-btn">Clear Completed</button>
+      </div>
+      <div id="requestsList" class="req-list">
+        <div class="empty-state">रिक्वेस्ट लोड होत आहेत...</div>
+      </div>
+    </div>
+
+    <div class="footer">Powered by <span>Tap N Grow</span></div>
   </div>
 
   <script type="module">
     import { db, CLIENTS } from "./firebase-config.js";
-    import { collection, query, where, onSnapshot, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      collection, doc, setDoc, updateDoc, deleteDoc,
+      onSnapshot, query, where, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const params = new URLSearchParams(window.location.search);
-    const hotelId = (params.get("hotel") || "demo").toLowerCase();
-    const client = CLIENTS[hotelId] || { name: hotelId.toUpperCase(), type: "table" };
-
-    // URL वरून view=table किंवा view=room असल्यास त्यानुसार मर्यादित व्ह्यू
-    const urlView = params.get("view");
-    const lockedMode = (urlView === "table" || urlView === "room")
-      ? urlView
-      : (client.type === "table" || client.type === "room" ? client.type : null);
-
-    let currentMode = lockedMode || "all";
-    if (!lockedMode) {
-      document.getElementById("modeFilters").style.display = "flex";
+    const clientKeys = Object.keys(CLIENTS);
+    let hotelId = (params.get("hotel") || clientKeys[0] || "shree").toLowerCase();
+    if (!CLIENTS[hotelId] && clientKeys.length > 0 && !params.get("hotel")) {
+      hotelId = clientKeys[0];
     }
 
-    const viewSuffix = lockedMode === "room" ? "Rooms" : (lockedMode === "table" ? "Tables" : "Dashboard");
-    document.getElementById("title").textContent = `${client.name} – ${viewSuffix}`;
-    document.title = `${client.name} – ${viewSuffix}`;
+    const hotelTitle = document.getElementById("hotelTitle");
+    const hotelSelect = document.getElementById("hotelSelect");
+    const soundToggle = document.getElementById("soundToggle");
+    const ctrlMode = document.getElementById("ctrlMode");
+    const ctrlUnitNo = document.getElementById("ctrlUnitNo");
+    const ctrlMsg = document.getElementById("ctrlMsg");
+    const pausedUnitsList = document.getElementById("pausedUnitsList");
+    const requestsList = document.getElementById("requestsList");
+    const statPending = document.getElementById("statPending");
+    const statAccepted = document.getElementById("statAccepted");
+    const statCompleted = document.getElementById("statCompleted");
 
-    const TYPE_EMOJI = {
-      waiter: "🧑‍🍳", bill: "🧾", water: "💧", clean: "🧹",
-      cutlery: "🍴", parcel: "🥡", menu: "📖",
-      housekeeping: "🧹", towels: "🧴", snacks: "☕",
-      bedding: "🛏️", maintenance: "🔧", checkout: "🧳"
-    };
+    let currentFilter = "all";
+    let soundEnabled = true;
+    let unsubRequests = null;
+    let unsubUnits = null;
+    let allRequests = [];
+    let isFirstLoad = true;
+    let prevPendingSignature = new Map();
 
-    let audioCtx = null;
-    let soundEnabled = false;
-    const soundBtn = document.getElementById("soundBtn");
+    // Populate hotel selector dropdown
+    function setupHotelSelect() {
+      hotelSelect.innerHTML = "";
+      clientKeys.forEach((key) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = CLIENTS[key].name || key.toUpperCase();
+        if (key === hotelId) opt.selected = true;
+        hotelSelect.appendChild(opt);
+      });
+      if (!clientKeys.includes(hotelId)) {
+        const opt = document.createElement("option");
+        opt.value = hotelId;
+        opt.textContent = hotelId.toUpperCase();
+        opt.selected = true;
+        hotelSelect.appendChild(opt);
+      }
+      updateHeaderTitle();
+    }
 
-    soundBtn.addEventListener("click", async () => {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") await audioCtx.resume();
-      soundEnabled = true;
-      soundBtn.textContent = "🔊 Alert Sound ON";
-      soundBtn.classList.add("active");
-      playBell();
+    function updateHeaderTitle() {
+      const name = CLIENTS[hotelId]?.name || hotelId.toUpperCase();
+      hotelTitle.textContent = `${name} – Manager`;
+      document.title = `${name} – Manager Dashboard`;
+      if (CLIENTS[hotelId]?.type === "room") {
+        ctrlMode.value = "room";
+      } else {
+        ctrlMode.value = "table";
+      }
+    }
+
+    hotelSelect.addEventListener("change", () => {
+      hotelId = hotelSelect.value;
+      const newUrl = `${window.location.pathname}?hotel=${encodeURIComponent(hotelId)}`;
+      window.history.replaceState({}, "", newUrl);
+      ctrlMsg.textContent = "";
+      updateHeaderTitle();
+      subscribeToHotel();
     });
 
-    async function playBell() {
-      if (!soundEnabled || !audioCtx) return;
-      if (audioCtx.state === "suspended") await audioCtx.resume();
-      const now = audioCtx.currentTime;
-      [880, 1174].forEach((freq, i) => {
+    // Sound Alert (Web Audio API - No external mp3 needed)
+    let audioCtx = null;
+    function playBeep() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now + i * 0.16);
-        gain.gain.setValueAtTime(0.35, now + i * 0.16);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.45);
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start(now + i * 0.16);
-        osc.stop(now + i * 0.16 + 0.45);
-      });
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.35);
+      } catch {}
     }
 
-    let currentFilter = "all";
-    let allActive = [];
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? "🔔 Sound ON" : "🔕 Sound OFF";
+      soundToggle.classList.toggle("active", soundEnabled);
+      if (soundEnabled) playBeep();
+    });
 
-    document.querySelectorAll(".filter-btn").forEach((btn) => {
+    // Filter Tabs
+    document.querySelectorAll("#filterTabs .tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll("#filterTabs .tab-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         currentFilter = btn.dataset.filter;
-        renderCards();
+        renderRequests();
       });
     });
 
-    document.querySelectorAll(".mode-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentMode = btn.dataset.mode;
-        updateStatsAndRender();
-      });
-    });
+    // Table / Room ON-OFF Control
+    async function setUnitStatus(mode, unitNo, isActive) {
+      if (!unitNo) {
+        ctrlMsg.textContent = "कृपया Table / Room नंबर टाका.";
+        return;
+      }
+      const unitLabel = `${mode === "room" ? "Room" : "Table"} ${unitNo}`;
+      const docId = `${hotelId}_${mode}_${unitNo}`;
+      try {
+        await setDoc(doc(db, "unit_status", docId), {
+          hotelId,
+          serviceMode: mode,
+          table: unitNo,
+          unitLabel,
+          active: isActive,
+          reason: isActive ? "" : "manual",
+          pausedUntil: 0,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
 
-    const grid = document.getElementById("requestsGrid");
-    const emptyState = document.getElementById("emptyState");
-    let firstLoad = true;
-    const knownCounts = new Map();
-
-    const q = query(collection(db, "service_requests"), where("hotelId", "==", hotelId));
-
-    onSnapshot(q, (snapshot) => {
-      const active = [];
-      let shouldAlert = false;
-
-      snapshot.forEach((docSnap) => {
-        const data = docSnap.data();
-        const serviceMode = data.serviceMode || "table";
-        if (lockedMode && serviceMode !== lockedMode) return;
-
-        const count = data.count || 1;
-        if (data.status === "pending" || data.status === "accepted") {
-          active.push({ id: docSnap.id, ...data, serviceMode, count });
-          const prevCount = knownCounts.get(docSnap.id) || 0;
-          if (!firstLoad && (prevCount === 0 || count > prevCount)) {
-            shouldAlert = true;
-          }
-          knownCounts.set(docSnap.id, count);
-        } else {
-          knownCounts.delete(docSnap.id);
-        }
-      });
-
-      if (shouldAlert) playBell();
-      firstLoad = false;
-
-      active.sort((a, b) => {
-        const tA = a.lastCalledAt?.seconds || a.createdAt?.seconds || 0;
-        const tB = b.lastCalledAt?.seconds || b.createdAt?.seconds || 0;
-        return tB - tA;
-      });
-
-      allActive = active;
-      updateStatsAndRender();
-    });
-
-    function getModeScopedItems() {
-      if (currentMode === "all") return allActive;
-      return allActive.filter((item) => item.serviceMode === currentMode);
+        ctrlMsg.textContent = isActive
+          ? `✅ ${unitLabel} ON (Unlock) केला आहे.`
+          : `⛔ ${unitLabel} OFF (Pause) केला आहे.`;
+      } catch (err) {
+        console.error("Unit status error:", err);
+        ctrlMsg.textContent = "❌ स्टेटस अपडेट करताना त्रुटी आली.";
+      }
     }
 
-    function updateStatsAndRender() {
-      const scoped = getModeScopedItems();
-      document.getElementById("statTotal").textContent = scoped.length;
-      document.getElementById("statPending").textContent = scoped.filter((i) => i.status === "pending").length;
-      document.getElementById("statAccepted").textContent = scoped.filter((i) => i.status === "accepted").length;
-      document.getElementById("statUrgent").textContent = scoped.filter((i) => i.count >= 2).length;
-      document.getElementById("subtitle").textContent = `Live connected • ${scoped.length} active request(s)`;
-      renderCards();
+    document.getElementById("btnUnitOn").addEventListener("click", () => {
+      setUnitStatus(ctrlMode.value, ctrlUnitNo.value.trim(), true);
+    });
+    document.getElementById("btnUnitOff").addEventListener("click", () => {
+      setUnitStatus(ctrlMode.value, ctrlUnitNo.value.trim(), false);
+    });
+
+    // Format Time
+    function formatTime(ts) {
+      if (!ts) return "Just now";
+      const date = ts.toDate ? ts.toDate() : new Date(ts);
+      return date.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
     }
 
-    function renderCards() {
-      const scoped = getModeScopedItems();
-      const filtered = scoped.filter((item) => {
-        if (currentFilter === "pending") return item.status === "pending";
-        if (currentFilter === "accepted") return item.status === "accepted";
-        if (currentFilter === "urgent") return item.count >= 2;
-        return true;
-      });
+    function getMillis(ts) {
+      if (!ts) return Date.now();
+      return ts.toMillis ? ts.toMillis() : new Date(ts).getTime();
+    }
 
-      grid.innerHTML = "";
-      emptyState.style.display = filtered.length === 0 ? "block" : "none";
+    // Clear Completed Requests
+    document.getElementById("clearCompletedBtn").addEventListener("click", async () => {
+      const completed = allRequests.filter((r) => r.status === "completed");
+      if (completed.length === 0) return;
+      try {
+        await Promise.all(completed.map((r) => deleteDoc(doc(db, "service_requests", r.id))));
+      } catch (err) {
+        console.error("Clear completed error:", err);
+      }
+    });
 
-      filtered.forEach((item) => {
+    function renderRequests() {
+      const pendingCount = allRequests.filter((r) => r.status === "pending").length;
+      const acceptedCount = allRequests.filter((r) => r.status === "accepted").length;
+      const completedCount = allRequests.filter((r) => r.status === "completed").length;
+
+      statPending.textContent = pendingCount;
+      statAccepted.textContent = acceptedCount;
+      statCompleted.textContent = completedCount;
+
+      const filtered = currentFilter === "all"
+        ? allRequests
+        : allRequests.filter((r) => r.status === currentFilter);
+
+      if (filtered.length === 0) {
+        requestsList.innerHTML = `<div class="empty-state">सध्या कोणतीही रिक्वेस्ट उपलब्ध नाही.</div>`;
+        return;
+      }
+
+      requestsList.innerHTML = "";
+      filtered.forEach((req) => {
         const card = document.createElement("div");
-        const isRoom = item.serviceMode === "room";
-
-        let cardClass = `req-card${isRoom ? " is-room" : ""}`;
-        if (item.status === "accepted") cardClass += " accepted";
-        if (item.count === 2) cardClass += " repeat-2";
-        else if (item.count >= 3) cardClass += " repeat-3";
-        card.className = cardClass;
-
-        const ts = item.lastCalledAt || item.createdAt;
-        const timeStr = ts
-          ? new Date(ts.seconds * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-          : "Just now";
-
-        let badgeHtml = "";
-        if (item.count === 2) badgeHtml = `<span class="count-badge badge-orange">2× Called</span>`;
-        else if (item.count >= 3) badgeHtml = `<span class="count-badge badge-red">${item.count}× Called</span>`;
-
-        const unitText = item.unitLabel || (isRoom ? `Room ${item.table}` : `Table ${item.table}`);
-        const modePill = (!lockedMode)
-          ? `<span class="mode-pill ${isRoom ? "pill-room" : "pill-table"}">${isRoom ? "Room" : "Table"}</span>`
-          : "";
-        const statusText = item.status === "accepted" ? "● Accepted (स्टाफ पाठवला)" : "● Pending (प्रतीक्षेत)";
-        const emoji = TYPE_EMOJI[item.type] || "🔔";
+        card.className = `req-card status-${req.status}`;
+        const isRoom = req.serviceMode === "room";
+        const unitText = req.unitLabel || `${isRoom ? "Room" : "Table"} ${req.table}`;
+        const countBadge = (req.count || 1) > 1 ? `<span class="count-tag">${req.count}x</span>` : "";
 
         card.innerHTML = `
           <div class="req-top">
-            <span class="table-tag">${unitText} ${modePill} ${badgeHtml}</span>
-            <span class="time">${timeStr}</span>
+            <span class="unit-pill ${isRoom ? "room" : ""}">${isRoom ? "🛏️" : "🪑"} ${unitText}</span>
+            <span class="status-badge badge-${req.status}">${req.status}</span>
           </div>
-          <div class="req-body">
-            <div class="req-emoji">${emoji}</div>
-            <div>
-              <div class="label">${item.label}</div>
-              <div class="status-text">${statusText}</div>
-            </div>
+          <div class="req-main">
+            <div class="req-label">${req.label || req.type}${countBadge}</div>
+            <div class="req-time">${formatTime(req.lastCalledAt || req.createdAt)}</div>
           </div>
-          <div class="btns">
-            ${item.status === "pending" ? `<button class="btn-accept" data-id="${item.id}">Accept</button>` : ""}
-            <button class="btn-done" data-id="${item.id}">Complete</button>
+          <div class="req-actions">
+            ${req.status === "pending" ? `<button class="btn-act btn-accept" data-action="accept">Accept</button>` : ""}
+            ${req.status !== "completed" ? `<button class="btn-act btn-complete" data-action="complete">Complete</button>` : ""}
+            <button class="btn-act btn-delete" data-action="delete">Delete</button>
           </div>
         `;
-        grid.appendChild(card);
-      });
 
-      grid.querySelectorAll(".btn-accept").forEach((btn) => {
-        btn.addEventListener("click", () => updateDoc(doc(db, "service_requests", btn.dataset.id), { status: "accepted" }));
-      });
-      grid.querySelectorAll(".btn-done").forEach((btn) => {
-        btn.addEventListener("click", () => updateDoc(doc(db, "service_requests", btn.dataset.id), { status: "completed" }));
+        const acceptBtn = card.querySelector('[data-action="accept"]');
+        if (acceptBtn) {
+          acceptBtn.addEventListener("click", () => {
+            updateDoc(doc(db, "service_requests", req.id), {
+              status: "accepted",
+              updatedAt: serverTimestamp()
+            });
+          });
+        }
+
+        const completeBtn = card.querySelector('[data-action="complete"]');
+        if (completeBtn) {
+          completeBtn.addEventListener("click", () => {
+            updateDoc(doc(db, "service_requests", req.id), {
+              status: "completed",
+              updatedAt: serverTimestamp()
+            });
+          });
+        }
+
+        const deleteBtn = card.querySelector('[data-action="delete"]');
+        if (deleteBtn) {
+          deleteBtn.addEventListener("click", () => {
+            deleteDoc(doc(db, "service_requests", req.id));
+          });
+        }
+
+        requestsList.appendChild(card);
       });
     }
+
+    function subscribeToHotel() {
+      if (unsubRequests) unsubRequests();
+      if (unsubUnits) unsubUnits();
+      isFirstLoad = true;
+      prevPendingSignature = new Map();
+
+      // 1. Live Service Requests
+      const reqQ = query(collection(db, "service_requests"), where("hotelId", "==", hotelId));
+      unsubRequests = onSnapshot(reqQ, (snap) => {
+        const items = [];
+        const newPendingSig = new Map();
+        let shouldAlert = false;
+
+        snap.forEach((d) => {
+          const data = d.data();
+          const item = { id: d.id, ...data };
+          items.push(item);
+
+          if (data.status === "pending") {
+            const c = data.count || 1;
+            newPendingSig.set(d.id, c);
+            if (!isFirstLoad) {
+              if (!prevPendingSignature.has(d.id) || c > prevPendingSignature.get(d.id)) {
+                shouldAlert = true;
+              }
+            }
+          }
+        });
+
+        // नवीनतम रिक्वेस्ट सर्वात वरती (index error टाळण्यासाठी JS मध्ये sort)
+        items.sort((a, b) => getMillis(b.lastCalledAt || b.createdAt) - getMillis(a.lastCalledAt || a.createdAt));
+
+        allRequests = items;
+        prevPendingSignature = newPendingSig;
+        if (shouldAlert) playBeep();
+        isFirstLoad = false;
+        renderRequests();
+      });
+
+      // 2. Paused / Spam Detected Units
+      const statusQ = query(collection(db, "unit_status"), where("hotelId", "==", hotelId));
+      unsubUnits = onSnapshot(statusQ, (snap) => {
+        const paused = [];
+        snap.forEach((d) => {
+          const data = d.data();
+          if (data.active === false) paused.push(data);
+        });
+
+        if (paused.length === 0) {
+          pausedUnitsList.innerHTML = `<div style="font-size:12.5px;color:#059669;font-weight:700;">✅ सध्या सर्व टेबल्स/रूम्स चालू आहेत.</div>`;
+          return;
+        }
+
+        pausedUnitsList.innerHTML = "";
+        paused.forEach((u) => {
+          const isSpam = u.reason === "spam";
+          const row = document.createElement("div");
+          row.className = `paused-item ${isSpam ? "spam" : "manual"}`;
+          row.innerHTML = `
+            <span>${isSpam ? "⚠️ Spam Detected / Paused" : "⛔ Manually Paused"}: ${u.unitLabel || u.table}</span>
+            <button class="btn-unlock-sm">ON / Unlock</button>
+          `;
+          row.querySelector("button").addEventListener("click", () => {
+            setUnitStatus(u.serviceMode || "table", String(u.table), true);
+          });
+          pausedUnitsList.appendChild(row);
+        });
+      });
+    }
+
+    setupHotelSelect();
+    subscribeToHotel();
   </script>
 </body>
 </html>
