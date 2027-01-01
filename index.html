@@ -18,6 +18,9 @@
     body.room-theme {
       background: linear-gradient(135deg, #0f766e 0%, #0284c7 55%, #1d4ed8 100%);
     }
+    body.cafe-theme {
+      background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 50%, #fde68a 100%);
+    }
     .card {
       background: rgba(255, 255, 255, 0.97);
       width: 100%;
@@ -37,8 +40,12 @@
     body.room-theme .hero {
       background: linear-gradient(135deg, #134e4a 0%, #0369a1 100%);
     }
+    body.cafe-theme .hero {
+      background: linear-gradient(135deg, #92400e 0%, #d97706 100%);
+    }
     .hero h1 { font-size: 21px; font-weight: 800; line-height: 1.3; }
     .hero p { font-size: 13px; color: #dbeafe; margin-top: 5px; }
+    body.cafe-theme .hero p { color: #fef3c7; }
     .unit-badge {
       display: inline-flex;
       align-items: center;
@@ -127,6 +134,7 @@
     .tone-purple { background: linear-gradient(135deg, #f3e8ff, #e9d5ff); color: #581c87; }
     .tone-rose   { background: linear-gradient(135deg, #ffe4e6, #fecdd3); color: #881337; }
     .tone-teal   { background: linear-gradient(135deg, #ccfbf1, #99f6e4); color: #134e4a; }
+    .tone-orange { background: linear-gradient(135deg, #ffedd5, #fed7aa); color: #9a3412; }
 
     .status-box {
       margin-top: 12px;
@@ -233,6 +241,7 @@
     }
     .footer span { color: #4f46e5; }
     body.room-theme .footer span { color: #0369a1; }
+    body.cafe-theme .footer span { color: #b45309; }
 
     /* Popup Modal */
     .modal-overlay {
@@ -267,18 +276,25 @@
     .modal-box h3 { font-size: 18px; font-weight: 800; color: #0f172a; }
     .modal-sub { font-size: 13.5px; color: #475569; margin: 8px 0 14px; line-height: 1.5; }
 
-    .lang-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+    .lang-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
     .lang-btn {
-      padding: 6px 14px;
+      padding: 7px 4px;
       border-radius: 999px;
       border: 1.5px solid #cbd5e1;
       background: #f8fafc;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       color: #334155;
       cursor: pointer;
+      white-space: nowrap;
     }
     .lang-btn.active { background: #4338ca; border-color: #4338ca; color: #fff; }
+    body.cafe-theme .lang-btn.active { background: #b45309; border-color: #b45309; }
 
     .review-box {
       background: #f8fafc;
@@ -289,7 +305,7 @@
       line-height: 1.45;
       color: #1e293b;
       text-align: left;
-      min-height: 72px;
+      min-height: 76px;
       margin-bottom: 6px;
     }
     .copy-msg { font-size: 12px; font-weight: 700; color: #059669; min-height: 16px; margin-bottom: 8px; }
@@ -487,7 +503,7 @@
     </div>
   </div>
 
-  <!-- Review Popup Modal -->
+  <!-- Review Popup Modal (Auto, English, Marathi, Hindi) -->
   <div id="reviewModal" class="modal-overlay">
     <div class="modal-box">
       <div class="modal-stars">⭐⭐⭐⭐⭐</div>
@@ -495,8 +511,10 @@
       <p class="modal-sub" id="modalSub">तुम्हाला आमची सर्व्हिस कशी वाटली? आम्हाला रिव्ह्यू द्या. Share your feedback.</p>
 
       <div class="lang-row">
-        <button class="lang-btn active" data-lang="en">English</button>
+        <button class="lang-btn active" data-lang="auto">Auto</button>
+        <button class="lang-btn" data-lang="en">English</button>
         <button class="lang-btn" data-lang="mr">मराठी</button>
+        <button class="lang-btn" data-lang="hi">हिंदी</button>
       </div>
 
       <div id="reviewText" class="review-box"></div>
@@ -527,7 +545,7 @@
 
   <script type="module">
     import { db, CLIENTS } from "./firebase-config.js";
-    import { REVIEWS } from "./reviews.js";
+    import { generateOnTheFlyReview } from "./reviews.js";
     import {
       collection, addDoc, doc, setDoc, onSnapshot, serverTimestamp,
       query, where, getDocs, updateDoc
@@ -537,10 +555,11 @@
     const hotelId = (params.get("hotel") || "shree").toLowerCase();
     const client = CLIENTS[hotelId] || { name: hotelId.toUpperCase(), type: "table", hasMenu: false, googleReviewUrl: "https://www.google.com", social: {}, wifi: {} };
 
-    const urlMode = params.get("mode");
+    const urlMode = (params.get("mode") || "").toLowerCase();
     const hasRoomParam = params.has("room");
-    const isRoomMode = urlMode === "room" || hasRoomParam || client.type === "room";
-    const serviceMode = isRoomMode ? "room" : "table";
+    const isCafeMode = urlMode === "cafe" || (!hasRoomParam && urlMode !== "room" && client.type === "cafe");
+    const isRoomMode = !isCafeMode && (urlMode === "room" || hasRoomParam || client.type === "room");
+    const serviceMode = isCafeMode ? "cafe" : (isRoomMode ? "room" : "table");
 
     const unitNo = isRoomMode
       ? (params.get("room") || params.get("table") || "101")
@@ -551,12 +570,14 @@
     const showPhysicalMenu = !isRoomMode && client.physicalMenu !== false;
 
     if (isRoomMode) document.body.classList.add("room-theme");
+    if (isCafeMode) document.body.classList.add("cafe-theme");
 
     document.getElementById("hotelName").textContent = client.name;
     document.getElementById("heroSub").textContent = isRoomMode
       ? "रूम सर्व्हिससाठी खालील ऑप्शन निवडा"
-      : "टॅप करा आणि त्वरित सेवा मिळवा";
-    document.getElementById("unitBadge").textContent = `${isRoomMode ? "🛏️" : "🪑"} ${unitLabel}`;
+      : (isCafeMode ? "कॉफी, स्नॅक्स आणि सेवेसाठी टॅप करा" : "टॅप करा आणि त्वरित सेवा मिळवा");
+    const badgeEmoji = isRoomMode ? "🛏️" : (isCafeMode ? "☕" : "🪑");
+    document.getElementById("unitBadge").textContent = `${badgeEmoji} ${unitLabel}`;
     document.title = `${client.name} – ${unitLabel}`;
 
     const TABLE_SERVICES = [
@@ -568,19 +589,28 @@
       { type: "parcel",  label: "Pack Leftovers",   emoji: "🥡",   tone: "tone-teal" }
     ];
 
+    const CAFE_SERVICES = [
+      { type: "waiter",     label: "Call Staff",          emoji: "🙋", tone: "tone-blue" },
+      { type: "bill",       label: "Request Bill",        emoji: "🧾", tone: "tone-green" },
+      { type: "water",      label: "Need Water",          emoji: "💧", tone: "tone-sky" },
+      { type: "clean",      label: "Clean Table",         emoji: "🧹", tone: "tone-amber" },
+      { type: "napkins",    label: "Tissues / Napkins",   emoji: "🧻", tone: "tone-rose" },
+      { type: "condiments", label: "Sauce / Sugar",       emoji: "🥫", tone: "tone-orange" },
+      { type: "parcel",     label: "Pack / Takeaway",     emoji: "🛍️", tone: "tone-teal", full: true }
+    ];
+
     const ROOM_SERVICES = [
-      { type: "housekeeping", label: "Room Cleaning",         emoji: "🧹", tone: "tone-teal" },
-      { type: "water",        label: "Water Bottle",          emoji: "💧", tone: "tone-sky" },
-      { type: "towels",       label: "Towels / Toiletries",   emoji: "🧴", tone: "tone-blue" },
-      { type: "snacks",       label: "Snacks / Room Service", emoji: "☕", tone: "tone-amber" },
-      { type: "bedding",      label: "Extra Pillow / Blanket",emoji: "🛏️", tone: "tone-purple" },
-      { type: "maintenance",  label: "AC / TV / Wi-Fi Help",  emoji: "🔧", tone: "tone-rose" },
-      { type: "checkout",     label: "Luggage / Check-out",   emoji: "🧳", tone: "tone-green", full: true }
+      { type: "housekeeping", label: "Room Cleaning",          emoji: "🧹", tone: "tone-teal" },
+      { type: "water",        label: "Water Bottle",           emoji: "💧", tone: "tone-sky" },
+      { type: "towels",       label: "Towels / Toiletries",    emoji: "🧴", tone: "tone-blue" },
+      { type: "snacks",       label: "Snacks / Room Service",  emoji: "☕", tone: "tone-amber" },
+      { type: "bedding",      label: "Extra Pillow / Blanket", emoji: "🛏️", tone: "tone-purple" },
+      { type: "maintenance",  label: "AC / TV / Wi-Fi Help",   emoji: "🔧", tone: "tone-rose" },
+      { type: "checkout",     label: "Luggage / Check-out",    emoji: "🧳", tone: "tone-green", full: true }
     ];
 
     const grid = document.getElementById("servicesGrid");
 
-    // View Digital Menu stays unpaused
     if (hasDigitalMenu) {
       const menuLink = document.createElement("a");
       const digitalFull = !showPhysicalMenu;
@@ -595,12 +625,12 @@
       const physFull = !hasDigitalMenu;
       physBtn.className = `action-btn tone-purple${physFull ? " full" : ""}`;
       physBtn.dataset.type = "menu";
-      physBtn.dataset.label = "Need Physical Menu";
-      physBtn.innerHTML = `<div class="icon-wrap">📋</div><span>Need Physical Menu</span><span class="btn-timer"></span>`;
+      physBtn.dataset.label = isCafeMode ? "Need Menu Card" : "Need Physical Menu";
+      physBtn.innerHTML = `<div class="icon-wrap">📋</div><span>${isCafeMode ? "Need Menu Card" : "Need Physical Menu"}</span><span class="btn-timer"></span>`;
       grid.appendChild(physBtn);
     }
 
-    const services = isRoomMode ? ROOM_SERVICES : TABLE_SERVICES;
+    const services = isCafeMode ? CAFE_SERVICES : (isRoomMode ? ROOM_SERVICES : TABLE_SERVICES);
     services.forEach((svc) => {
       const btn = document.createElement("button");
       btn.className = `action-btn ${svc.tone}${svc.full ? " full" : ""}`;
@@ -722,7 +752,7 @@
     socialCloseBtn.addEventListener("click", () => socialModal.classList.remove("show"));
     socialModal.addEventListener("click", (e) => { if (e.target === socialModal) socialModal.classList.remove("show"); });
 
-    // Review Modal Logic
+    // Review Modal Logic (On-the-Fly Generator: Auto, EN, MR, HI)
     const reviewUrl = (client.googleReviewUrl || "https://www.google.com").trim();
     const reviewModal = document.getElementById("reviewModal");
     const reviewTextEl = document.getElementById("reviewText");
@@ -736,16 +766,14 @@
 
     copyAndReviewBtn.href = reviewUrl;
 
-    let currentLang = "en";
-    let lastIndex = -1;
+    let currentLang = "auto";
+    const recentReviews = [];
 
     function getRandomReview() {
-      const list = REVIEWS[serviceMode][currentLang] || REVIEWS.table.en;
-      if (list.length === 1) return list[0];
-      let idx = Math.floor(Math.random() * list.length);
-      if (idx === lastIndex) idx = (idx + 1) % list.length;
-      lastIndex = idx;
-      return list[idx];
+      const text = generateOnTheFlyReview(serviceMode, currentLang, recentReviews);
+      recentReviews.push(text);
+      if (recentReviews.length > 25) recentReviews.shift();
+      return text;
     }
 
     function openReviewModal(fromBill = false) {
@@ -776,7 +804,6 @@
         document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         currentLang = btn.dataset.lang;
-        lastIndex = -1;
         copyMsg.textContent = "";
         reviewTextEl.textContent = getRandomReview();
       });
@@ -802,17 +829,16 @@
     const unitDocId = `${hotelId}_${serviceMode}_${unitNo}`;
     const storagePrefix = `tng_v2_${unitDocId}_`;
 
-    // Timing rules (milliseconds)
-    const BILL_PAUSE_MS = 15 * 60 * 1000;      // 15 minutes pause after Request Bill / Check-out
-    const SPAM_WINDOW_MS = 15 * 1000;          // 15-second window
-    const SPAM_MAX_REQS = 3;                   // Max 3 requests within 15 seconds
-    const SPAM_PAUSE_MS = 15 * 60 * 1000;      // 15 minutes auto-pause on spam (hidden from message text)
-    const ACTIVATE_CD_MS = 2 * 60 * 1000;      // 2-minute cooldown for Activate request button
+    const BILL_PAUSE_MS = 15 * 60 * 1000;
+    const SPAM_WINDOW_MS = 15 * 1000;
+    const SPAM_MAX_REQS = 3;
+    const SPAM_PAUSE_MS = 15 * 60 * 1000;
+    const ACTIVATE_CD_MS = 2 * 60 * 1000;
 
     const COOLDOWN_RULES = {
-      clean:  [180, 300],        // 3 min, then 5 min
-      parcel: [180, 300],        // 3 min, then 5 min
-      default: [90, 180, 300]    // 90 sec, then 3 min, then 5 min
+      clean:  [180, 300],
+      parcel: [180, 300],
+      default: [90, 180, 300]
     };
 
     let unsubscribeStatus = null;
@@ -911,7 +937,6 @@
       const spamPauseLeft = getSpamPauseUntil() - now;
 
       const isSpamPaused = spamPauseLeft > 0 || (!isUnitActive && remotePauseReason === "spam");
-      // Only true when the manager manually turned OFF/Paused the unit
       const isManuallyOff = !isUnitActive && remotePauseReason === "manual" && !isSpamPaused;
       const isBillPaused = billPauseLeft > 0;
 
@@ -919,7 +944,6 @@
         const type = btn.dataset.type;
         const timerEl = btn.querySelector(".btn-timer");
         const cdLeft = getButtonCooldownUntil(type) - now;
-        // Keep Need Water / Water Bottle (type === "water") unpaused after Request Bill
         const isPausedByBill = isBillPaused && type !== "water";
 
         if (isManuallyOff || isSpamPaused || isPausedByBill) {
@@ -970,7 +994,6 @@
         remotePauseReason = d.reason || "";
         remotePausedUntil = Number(d.pausedUntil || 0);
 
-        // Clear local pauses ONLY when manager transitions unit from paused (false) to ON (true)
         if (!prevUnitActive && nextActive) {
           localStorage.removeItem(`${storagePrefix}spam_pause`);
           localStorage.removeItem(`${storagePrefix}bill_pause`);
@@ -992,7 +1015,6 @@
     setInterval(updateAllButtonsUI, 1000);
     updateAllButtonsUI();
 
-    // Send "Request to Activate" only when manually paused by manager
     activateBtn.addEventListener("click", async () => {
       if (!(!isUnitActive && remotePauseReason === "manual")) return;
       if (getSpamPauseUntil() > Date.now()) return;
