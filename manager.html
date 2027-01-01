@@ -47,6 +47,33 @@
     }
     .sound-btn.active { background: #16a34a; border-color: #16a34a; }
 
+    /* Main Mode Tabs */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 14px;
+    }
+    .main-tab-btn {
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: #334155;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .main-tab-btn.active {
+      background: #fff;
+      color: #1e1b4b;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .section-view { display: flex; flex-direction: column; gap: 14px; }
+    .section-view.hidden { display: none; }
+
     /* Error / Info Banner */
     .alert-banner {
       display: none;
@@ -109,8 +136,8 @@
       outline: none;
       background: #f8fafc;
     }
-    .ctrl-row input { width: 130px; }
-    .btn-on, .btn-off {
+    .ctrl-row input[type="text"], .ctrl-row input[type="number"] { min-width: 110px; flex: 1; }
+    .btn-on, .btn-off, .btn-primary {
       padding: 9px 14px;
       border: none;
       border-radius: 10px;
@@ -121,6 +148,7 @@
     }
     .btn-on { background: #16a34a; }
     .btn-off { background: #dc2626; }
+    .btn-primary { background: #4338ca; }
     .ctrl-msg { margin-top: 8px; font-size: 12.5px; font-weight: 700; color: #334155; min-height: 16px; }
 
     .paused-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
@@ -251,6 +279,124 @@
     .btn-complete { background: #16a34a; color: #fff; }
     .btn-delete { background: #e2e8f0; color: #475569; margin-left: auto; }
 
+    /* Menu Manager Styles */
+    .menu-cat-block {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .menu-cat-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #1e1b4b;
+      margin-bottom: 8px;
+    }
+    .menu-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .menu-item-row:last-child { margin-bottom: 0; }
+    .menu-item-row.oos { opacity: 0.6; background: #fef2f2; border-color: #fecaca; }
+    .dish-info { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 150px; }
+    .veg-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1.5px solid #16a34a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .veg-dot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+    .veg-dot.nonveg { border-color: #dc2626; }
+    .veg-dot.nonveg::after { background: #dc2626; }
+    .dish-name { font-size: 13.5px; font-weight: 700; color: #0f172a; }
+    .dish-prices { display: flex; align-items: center; gap: 6px; }
+    .price-input {
+      width: 68px;
+      padding: 5px 7px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .btn-stock {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-stock.in { background: #16a34a; }
+    .btn-stock.out { background: #dc2626; }
+    .btn-del-sm {
+      padding: 6px 9px;
+      border: none;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-save-sm {
+      padding: 6px 9px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .json-box {
+      width: 100%;
+      min-height: 130px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+      background: #f8fafc;
+      margin-bottom: 8px;
+      resize: vertical;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .form-grid input, .form-grid select {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    .form-grid .full { grid-column: span 2; }
+
     .empty-state {
       text-align: center;
       padding: 28px 12px;
@@ -281,7 +427,7 @@
     <div class="topbar">
       <div class="topbar-left">
         <h1 id="hotelTitle">Manager Dashboard</h1>
-        <p>लाईव्ह सर्व्हिस रिक्वेस्ट आणि टेबल/रूम कंट्रोल</p>
+        <p>Live Service Requests, Table Control &amp; Digital Menu</p>
       </div>
       <button id="soundToggle" class="sound-btn active">🔔 Sound ON</button>
     </div>
@@ -289,54 +435,103 @@
     <!-- Error / Status Banner -->
     <div id="alertBanner" class="alert-banner"></div>
 
-    <!-- Stats -->
-    <div class="stats-row">
-      <div class="stat-card stat-pending">
-        <div class="stat-num" id="statPending">0</div>
-        <div class="stat-label">Pending</div>
+    <!-- Main Section Tabs -->
+    <div class="main-tabs">
+      <button class="main-tab-btn active" data-section="requestsSection">📋 Service Requests</button>
+      <button class="main-tab-btn" data-section="menuSection">📖 Digital Menu</button>
+    </div>
+
+    <!-- SECTION 1: LIVE SERVICE REQUESTS -->
+    <div id="requestsSection" class="section-view">
+      <div class="stats-row">
+        <div class="stat-card stat-pending">
+          <div class="stat-num" id="statPending">0</div>
+          <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card stat-accepted">
+          <div class="stat-num" id="statAccepted">0</div>
+          <div class="stat-label">In Progress</div>
+        </div>
+        <div class="stat-card stat-completed">
+          <div class="stat-num" id="statCompleted">0</div>
+          <div class="stat-label">Completed</div>
+        </div>
       </div>
-      <div class="stat-card stat-accepted">
-        <div class="stat-num" id="statAccepted">0</div>
-        <div class="stat-label">In Progress</div>
+
+      <div class="panel">
+        <h2>Table / Room Control &amp; Spam Alerts</h2>
+        <div class="ctrl-row">
+          <select id="ctrlMode">
+            <option value="table">Table</option>
+            <option value="room">Room</option>
+          </select>
+          <input id="ctrlUnitNo" type="text" placeholder="No. (e.g. 1, 101)" />
+          <button id="btnUnitOn" class="btn-on">ON / Unlock</button>
+          <button id="btnUnitOff" class="btn-off">OFF / Pause</button>
+        </div>
+        <div id="ctrlMsg" class="ctrl-msg"></div>
+        <div id="pausedUnitsList" class="paused-list"></div>
       </div>
-      <div class="stat-card stat-completed">
-        <div class="stat-num" id="statCompleted">0</div>
-        <div class="stat-label">Completed</div>
+
+      <div class="panel">
+        <div class="tabs-row">
+          <div class="tabs" id="filterTabs">
+            <button class="tab-btn active" data-filter="all">All</button>
+            <button class="tab-btn" data-filter="pending">Pending</button>
+            <button class="tab-btn" data-filter="accepted">Accepted</button>
+            <button class="tab-btn" data-filter="completed">Completed</button>
+          </div>
+          <div class="clear-actions">
+            <button id="clearCompletedBtn" class="clear-btn">Clear Completed</button>
+            <button id="clearAllBtn" class="clear-btn danger">Clear All</button>
+          </div>
+        </div>
+        <div id="requestsList" class="req-list">
+          <div class="empty-state">Requests load hot ahet...</div>
+        </div>
       </div>
     </div>
 
-    <!-- Table / Room Control & Spam Alerts -->
-    <div class="panel">
-      <h2>Table / Room Control &amp; Spam Alerts</h2>
-      <div class="ctrl-row">
-        <select id="ctrlMode">
-          <option value="table">Table</option>
-          <option value="room">Room</option>
-        </select>
-        <input id="ctrlUnitNo" type="text" placeholder="No. (e.g. 1, 101)" />
-        <button id="btnUnitOn" class="btn-on">ON / Unlock</button>
-        <button id="btnUnitOff" class="btn-off">OFF / Pause</button>
+    <!-- SECTION 2: DIGITAL MENU MANAGER -->
+    <div id="menuSection" class="section-view hidden">
+      <!-- Quick Add Dish -->
+      <div class="panel">
+        <h2>➕ Add New Dish</h2>
+        <div class="form-grid">
+          <input id="addCat" type="text" placeholder="Category (e.g. Starters)" class="full" />
+          <input id="addName" type="text" placeholder="Dish Name" class="full" />
+          <input id="addPrice" type="number" placeholder="Price / Full ₹" />
+          <input id="addHalfPrice" type="number" placeholder="Half Price ₹ (Optional)" />
+          <select id="addVeg" class="full">
+            <option value="true">🟢 Veg</option>
+            <option value="false">🔴 Non-Veg</option>
+          </select>
+        </div>
+        <button id="btnAddDish" class="btn-primary" style="width:100%;">Add Dish to Menu</button>
       </div>
-      <div id="ctrlMsg" class="ctrl-msg"></div>
-      <div id="pausedUnitsList" class="paused-list"></div>
-    </div>
 
-    <!-- Live Service Requests -->
-    <div class="panel">
-      <div class="tabs-row">
-        <div class="tabs" id="filterTabs">
-          <button class="tab-btn active" data-filter="all">All</button>
-          <button class="tab-btn" data-filter="pending">Pending</button>
-          <button class="tab-btn" data-filter="accepted">Accepted</button>
-          <button class="tab-btn" data-filter="completed">Completed</button>
+      <!-- Menu Items List (Out of Stock & Quick Price Edit) -->
+      <div class="panel">
+        <div class="tabs-row">
+          <h2 style="margin-bottom:0;">Menu Items (ON/OFF &amp; Price)</h2>
+          <a id="previewMenuLink" href="#" target="_blank" class="clear-btn" style="text-decoration:none;">👁️ View Live Menu</a>
         </div>
-        <div class="clear-actions">
-          <button id="clearCompletedBtn" class="clear-btn">Clear Completed</button>
-          <button id="clearAllBtn" class="clear-btn danger">Clear All</button>
+        <div id="menuItemsList">
+          <div class="empty-state">Menu load hot ahe...</div>
         </div>
       </div>
-      <div id="requestsList" class="req-list">
-        <div class="empty-state">रिक्वेस्ट लोड होत आहेत...</div>
+
+      <!-- Admin-only JSON Import (visible only when URL has &admin=1) -->
+      <div class="panel" id="adminJsonPanel" style="display:none; border-color:#c7d2fe; background:#eef2ff;">
+        <h2 style="color:#3730a3;">⚙️ Admin: Import / Paste Menu JSON</h2>
+        <p style="font-size:12px;color:#475569;margin-bottom:8px;">
+          AI tool madhun banavlela menu JSON khali paste karun <strong>Save &amp; Publish</strong> click kara. (Hi panel fakt <code>&amp;admin=1</code> URL var diste.)
+        </p>
+        <textarea id="jsonInput" class="json-box" placeholder='{"categories": [{"name": "Starters", "items": [{"name": "Paneer Chilli", "price": 220, "halfPrice": null, "veg": true, "inStock": true}]}]}'></textarea>
+        <div class="ctrl-row">
+          <button id="btnImportJson" class="btn-primary" style="flex:1;">🚀 Save &amp; Publish JSON</button>
+          <button id="btnExportJson" class="clear-btn">Load Current JSON</button>
+        </div>
       </div>
     </div>
 
@@ -352,18 +547,22 @@
 
     const params = new URLSearchParams(window.location.search);
     const hotelId = (params.get("hotel") || "").toLowerCase().trim();
+    const isAdmin = params.get("admin") === "1";
     const client = CLIENTS[hotelId];
 
-    // फक्त URL मधील वैध हॉटेलच उघडेल (दुसऱ्या हॉटेलचा डेटा कधीच दिसणार नाही)
     if (!hotelId || !client) {
       document.getElementById("appRoot").innerHTML = `
         <div class="invalid-box">
-          <h2>⚠️ वैध हॉटेल लिंक नाही</h2>
-          <p>कृपया तुमच्या हॉटेलची बरोबर Manager URL वापरा.<br/>उदा.: <strong>?hotel=तुमचे-हॉटेल-नाव</strong></p>
+          <h2>⚠️ Valid hotel link nahi</h2>
+          <p>Krupaya tumchya hotel chi barobar Manager URL vapra.<br/>Uda.: <strong>?hotel=tumche-hotel-naav</strong></p>
         </div>
         <div class="footer">Powered by <span>Tap N Grow</span></div>
       `;
       throw new Error("Invalid or missing hotel ID");
+    }
+
+    if (isAdmin) {
+      document.getElementById("adminJsonPanel").style.display = "block";
     }
 
     const hotelTitle = document.getElementById("hotelTitle");
@@ -381,6 +580,7 @@
     hotelTitle.textContent = `${client.name} – Manager`;
     document.title = `${client.name} – Manager Dashboard`;
     ctrlMode.value = client.type === "room" ? "room" : "table";
+    document.getElementById("previewMenuLink").href = `./menu.html?hotel=${encodeURIComponent(hotelId)}`;
 
     let currentFilter = "all";
     let soundEnabled = true;
@@ -400,6 +600,18 @@
         }, 4000);
       }
     }
+
+    // Main Section Switch
+    document.querySelectorAll(".main-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".main-tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.section;
+        document.querySelectorAll(".section-view").forEach((sec) => {
+          sec.classList.toggle("hidden", sec.id !== target);
+        });
+      });
+    });
 
     // Sound Alert
     let audioCtx = null;
@@ -440,7 +652,7 @@
     // Table / Room ON-OFF Control
     async function setUnitStatus(mode, unitNo, isActive) {
       if (!unitNo) {
-        ctrlMsg.textContent = "कृपया Table / Room नंबर टाका.";
+        ctrlMsg.textContent = "Krupaya Table / Room number taka.";
         return;
       }
       const unitLabel = `${mode === "room" ? "Room" : "Table"} ${unitNo}`;
@@ -458,11 +670,10 @@
         }, { merge: true });
 
         ctrlMsg.textContent = isActive
-          ? `✅ ${unitLabel} ON (Unlock) केला आहे.`
-          : `⛔ ${unitLabel} OFF (Pause) केला आहे.`;
+          ? `✅ ${unitLabel} ON (Unlock) kela ahe.`
+          : `⛔ ${unitLabel} OFF (Pause) kela ahe.`;
       } catch (err) {
-        console.error("Unit status error:", err);
-        showBanner(`❌ स्टेटस अपडेट होत नाही: ${err.message || "Permission denied"}`, "error");
+        showBanner(`❌ Status update hot nahi: ${err.message || "Permission denied"}`, "error");
       }
     }
 
@@ -488,47 +699,43 @@
     document.getElementById("clearCompletedBtn").addEventListener("click", async () => {
       const completed = allRequests.filter((r) => r.status === "completed");
       if (completed.length === 0) {
-        showBanner("साफ करण्यासाठी Completed रिक्वेस्ट नाहीत.", "info");
+        showBanner("Clear karnyasathi Completed requests nahit.", "info");
         return;
       }
       try {
         await Promise.all(completed.map((r) => deleteDoc(doc(db, "service_requests", r.id))));
-        showBanner(`✅ ${completed.length} Completed रिक्वेस्ट काढून टाकल्या.`, "info");
+        showBanner(`✅ ${completed.length} Completed requests kadhun taklya.`, "info");
       } catch (err) {
-        showBanner(`❌ डिलीट करता आले नाही: ${err.message || "Firestore permission तपासा"}`, "error");
+        showBanner(`❌ Delete karta ale nahi: ${err.message}`, "error");
       }
     });
 
     // Clear All Requests
     document.getElementById("clearAllBtn").addEventListener("click", async () => {
       if (allRequests.length === 0) {
-        showBanner("सध्या कोणत्याही रिक्वेस्ट नाहीत.", "info");
+        showBanner("Sadhya kontyahi requests nahit.", "info");
         return;
       }
-      if (!confirm(`तुम्हाला खात्री आहे का? एकूण ${allRequests.length} रिक्वेस्ट कायमच्या डिलीट होतील.`)) return;
+      if (!confirm(`Tumhala khatri ahe ka? Ekun ${allRequests.length} requests delete hotil.`)) return;
       try {
         await Promise.all(allRequests.map((r) => deleteDoc(doc(db, "service_requests", r.id))));
-        showBanner(`✅ सर्व ${allRequests.length} रिक्वेस्ट डिलीट केल्या.`, "info");
+        showBanner(`✅ Sarva ${allRequests.length} requests delete kelya.`, "info");
       } catch (err) {
-        showBanner(`❌ डिलीट करता आले नाही: ${err.message || "Firestore Rules मध्ये delete परवानगी तपासा"}`, "error");
+        showBanner(`❌ Delete karta ale nahi: ${err.message}`, "error");
       }
     });
 
     function renderRequests() {
-      const pendingCount = allRequests.filter((r) => r.status === "pending").length;
-      const acceptedCount = allRequests.filter((r) => r.status === "accepted").length;
-      const completedCount = allRequests.filter((r) => r.status === "completed").length;
-
-      statPending.textContent = pendingCount;
-      statAccepted.textContent = acceptedCount;
-      statCompleted.textContent = completedCount;
+      statPending.textContent = allRequests.filter((r) => r.status === "pending").length;
+      statAccepted.textContent = allRequests.filter((r) => r.status === "accepted").length;
+      statCompleted.textContent = allRequests.filter((r) => r.status === "completed").length;
 
       const filtered = currentFilter === "all"
         ? allRequests
         : allRequests.filter((r) => r.status === currentFilter);
 
       if (filtered.length === 0) {
-        requestsList.innerHTML = `<div class="empty-state">सध्या कोणतीही रिक्वेस्ट उपलब्ध नाही.</div>`;
+        requestsList.innerHTML = `<div class="empty-state">Sadhya kontihi request uplabdh nahi.</div>`;
         return;
       }
 
@@ -565,7 +772,7 @@
                 updatedAt: serverTimestamp()
               });
             } catch (err) {
-              showBanner(`❌ Accept करता आले नाही: ${err.message}`, "error");
+              showBanner(`❌ Accept karta ale nahi: ${err.message}`, "error");
             }
           });
         }
@@ -579,7 +786,7 @@
                 updatedAt: serverTimestamp()
               });
             } catch (err) {
-              showBanner(`❌ Complete करता आले नाही: ${err.message}`, "error");
+              showBanner(`❌ Complete karta ale nahi: ${err.message}`, "error");
             }
           });
         }
@@ -590,7 +797,7 @@
             try {
               await deleteDoc(doc(db, "service_requests", req.id));
             } catch (err) {
-              showBanner(`❌ डिलीट करता आले नाही: ${err.message}`, "error");
+              showBanner(`❌ Delete karta ale nahi: ${err.message}`, "error");
             }
           });
         }
@@ -599,82 +806,236 @@
       });
     }
 
-    // 1. Live Service Requests (फक्त याच hotelId च्या रिक्वेस्ट येतील)
+    // 1. Live Service Requests Listener
     const reqQ = query(collection(db, "service_requests"), where("hotelId", "==", hotelId));
-    onSnapshot(
-      reqQ,
-      (snap) => {
-        const items = [];
-        const newPendingSig = new Map();
-        let shouldAlert = false;
+    onSnapshot(reqQ, (snap) => {
+      const items = [];
+      const newPendingSig = new Map();
+      let shouldAlert = false;
 
-        snap.forEach((d) => {
-          const data = d.data();
-          items.push({ id: d.id, ...data });
-
-          if (data.status === "pending") {
-            const c = data.count || 1;
-            newPendingSig.set(d.id, c);
-            if (!isFirstLoad) {
-              if (!prevPendingSignature.has(d.id) || c > prevPendingSignature.get(d.id)) {
-                shouldAlert = true;
-              }
-            }
+      snap.forEach((d) => {
+        const data = d.data();
+        items.push({ id: d.id, ...data });
+        if (data.status === "pending") {
+          const c = data.count || 1;
+          newPendingSig.set(d.id, c);
+          if (!isFirstLoad && (!prevPendingSignature.has(d.id) || c > prevPendingSignature.get(d.id))) {
+            shouldAlert = true;
           }
-        });
+        }
+      });
 
-        items.sort((a, b) => getMillis(b.lastCalledAt || b.createdAt) - getMillis(a.lastCalledAt || a.createdAt));
+      items.sort((a, b) => getMillis(b.lastCalledAt || b.createdAt) - getMillis(a.lastCalledAt || a.createdAt));
+      allRequests = items;
+      prevPendingSignature = newPendingSig;
+      if (shouldAlert) playBeep();
+      isFirstLoad = false;
+      renderRequests();
+    }, (err) => {
+      showBanner(`❌ Requests load hotana truti: ${err.message}`, "error");
+    });
 
-        allRequests = items;
-        prevPendingSignature = newPendingSig;
-        if (shouldAlert) playBeep();
-        isFirstLoad = false;
-        renderRequests();
-      },
-      (err) => {
-        showBanner(`❌ रिक्वेस्ट लोड होताना त्रुटी: ${err.message}`, "error");
-      }
-    );
-
-    // 2. Paused / Spam Detected Units (10 मिनिटांनंतर आपोआप क्लिअर)
+    // 2. Paused / Spam Units Listener
     const statusQ = query(collection(db, "unit_status"), where("hotelId", "==", hotelId));
-    onSnapshot(
-      statusQ,
-      (snap) => {
-        const paused = [];
-        const now = Date.now();
-        snap.forEach((d) => {
-          const data = d.data();
-          const isExpiredSpam = data.reason === "spam" && data.pausedUntil && now > Number(data.pausedUntil);
-          if (data.active === false && !isExpiredSpam) {
-            paused.push(data);
-          }
+    onSnapshot(statusQ, (snap) => {
+      const paused = [];
+      const now = Date.now();
+      snap.forEach((d) => {
+        const data = d.data();
+        const isExpiredSpam = data.reason === "spam" && data.pausedUntil && now > Number(data.pausedUntil);
+        if (data.active === false && !isExpiredSpam) paused.push(data);
+      });
+
+      if (paused.length === 0) {
+        pausedUnitsList.innerHTML = `<div style="font-size:12.5px;color:#059669;font-weight:700;">✅ Sadhya sarva tables/rooms chalu ahet.</div>`;
+        return;
+      }
+
+      pausedUnitsList.innerHTML = "";
+      paused.forEach((u) => {
+        const isSpam = u.reason === "spam";
+        const row = document.createElement("div");
+        row.className = `paused-item ${isSpam ? "spam" : "manual"}`;
+        row.innerHTML = `
+          <span>${isSpam ? "⚠️ Spam Detected / Paused" : "⛔ Manually Paused"}: ${u.unitLabel || u.table}</span>
+          <button class="btn-unlock-sm">ON / Unlock</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => {
+          setUnitStatus(u.serviceMode || "table", String(u.table), true);
+        });
+        pausedUnitsList.appendChild(row);
+      });
+    }, (err) => {
+      showBanner(`❌ Table status load hotana truti: ${err.message}`, "error");
+    });
+
+    // =========================================================================
+    // 3. DIGITAL MENU MANAGER (Add Dish, Out of Stock, Price Edit, Admin JSON)
+    // =========================================================================
+    const menuDocRef = doc(db, "menus", hotelId);
+    const menuItemsList = document.getElementById("menuItemsList");
+    const jsonInput = document.getElementById("jsonInput");
+    let currentCategories = [];
+
+    async function saveMenuToFirestore(categories, successMsg) {
+      try {
+        await setDoc(menuDocRef, {
+          hotelId,
+          categories,
+          updatedAt: serverTimestamp()
+        });
+        showBanner(successMsg, "info");
+      } catch (err) {
+        showBanner(`❌ Menu save zala nahi: ${err.message}`, "error");
+      }
+    }
+
+    function renderMenuManager() {
+      if (!currentCategories || currentCategories.length === 0) {
+        menuItemsList.innerHTML = `<div class="empty-state">Ajun menu add kelela nahi. Varti Add Dish vapra${isAdmin ? " kinva khali JSON import kara" : ""}.</div>`;
+        return;
+      }
+
+      menuItemsList.innerHTML = "";
+      currentCategories.forEach((cat, cIdx) => {
+        const block = document.createElement("div");
+        block.className = "menu-cat-block";
+        block.innerHTML = `<div class="menu-cat-title">${cat.name} (${(cat.items || []).length})</div>`;
+
+        (cat.items || []).forEach((item, iIdx) => {
+          const inStock = item.inStock !== false;
+          const row = document.createElement("div");
+          row.className = `menu-item-row${inStock ? "" : " oos"}`;
+
+          const halfHtml = item.halfPrice != null
+            ? `<input type="number" class="price-input" data-field="half" value="${item.halfPrice}" title="Half Price" placeholder="Half" />`
+            : "";
+
+          row.innerHTML = `
+            <div class="dish-info">
+              <span class="veg-dot ${item.veg === false ? "nonveg" : ""}"></span>
+              <span class="dish-name">${item.name}</span>
+            </div>
+            <div class="dish-prices">
+              <input type="number" class="price-input" data-field="price" value="${item.price ?? 0}" title="Full Price" />
+              ${halfHtml}
+              <button class="btn-save-sm" data-action="save-price">Save</button>
+              <button class="btn-stock ${inStock ? "in" : "out"}" data-action="toggle-stock">
+                ${inStock ? "ON" : "OUT"}
+              </button>
+              <button class="btn-del-sm" data-action="delete-dish">✕</button>
+            </div>
+          `;
+
+          row.querySelector('[data-action="save-price"]').addEventListener("click", () => {
+            const newPrice = Number(row.querySelector('[data-field="price"]').value);
+            const halfEl = row.querySelector('[data-field="half"]');
+            if (isNaN(newPrice) || newPrice < 0) {
+              showBanner("Krupaya barobar price taka.", "error");
+              return;
+            }
+            const nextCats = structuredClone(currentCategories);
+            nextCats[cIdx].items[iIdx].price = newPrice;
+            if (halfEl) {
+              const hv = Number(halfEl.value);
+              nextCats[cIdx].items[iIdx].halfPrice = isNaN(hv) ? null : hv;
+            }
+            saveMenuToFirestore(nextCats, `✅ "${item.name}" chi price update zali.`);
+          });
+
+          row.querySelector('[data-action="toggle-stock"]').addEventListener("click", () => {
+            const nextCats = structuredClone(currentCategories);
+            nextCats[cIdx].items[iIdx].inStock = !inStock;
+            saveMenuToFirestore(
+              nextCats,
+              !inStock ? `✅ "${item.name}" punha In Stock kela.` : `⛔ "${item.name}" Out of Stock kela.`
+            );
+          });
+
+          row.querySelector('[data-action="delete-dish"]').addEventListener("click", () => {
+            if (!confirm(`"${item.name}" menu madhun kadhun takaychi ka?`)) return;
+            const nextCats = structuredClone(currentCategories);
+            nextCats[cIdx].items.splice(iIdx, 1);
+            if (nextCats[cIdx].items.length === 0) nextCats.splice(cIdx, 1);
+            saveMenuToFirestore(nextCats, `🗑️ "${item.name}" delete keli.`);
+          });
+
+          block.appendChild(row);
         });
 
-        if (paused.length === 0) {
-          pausedUnitsList.innerHTML = `<div style="font-size:12.5px;color:#059669;font-weight:700;">✅ सध्या सर्व टेबल्स/रूम्स चालू आहेत.</div>`;
+        menuItemsList.appendChild(block);
+      });
+    }
+
+    onSnapshot(menuDocRef, (snap) => {
+      if (snap.exists() && Array.isArray(snap.data().categories)) {
+        currentCategories = snap.data().categories;
+      } else {
+        currentCategories = [];
+      }
+      renderMenuManager();
+    }, (err) => {
+      showBanner(`❌ Menu load hotana truti: ${err.message}`, "error");
+    });
+
+    // Add New Dish
+    document.getElementById("btnAddDish").addEventListener("click", () => {
+      const catName = document.getElementById("addCat").value.trim();
+      const dishName = document.getElementById("addName").value.trim();
+      const priceVal = Number(document.getElementById("addPrice").value);
+      const halfRaw = document.getElementById("addHalfPrice").value.trim();
+      const isVeg = document.getElementById("addVeg").value === "true";
+
+      if (!catName || !dishName || isNaN(priceVal) || priceVal <= 0) {
+        showBanner("Category, Dish Name ani valid Price bharne garjeche ahe.", "error");
+        return;
+      }
+
+      const newItem = {
+        name: dishName,
+        price: priceVal,
+        halfPrice: halfRaw ? Number(halfRaw) : null,
+        veg: isVeg,
+        inStock: true
+      };
+
+      const nextCats = structuredClone(currentCategories);
+      const existingCat = nextCats.find((c) => c.name.toLowerCase() === catName.toLowerCase());
+      if (existingCat) {
+        existingCat.items.push(newItem);
+      } else {
+        nextCats.push({ name: catName, items: [newItem] });
+      }
+
+      document.getElementById("addName").value = "";
+      document.getElementById("addPrice").value = "";
+      document.getElementById("addHalfPrice").value = "";
+      saveMenuToFirestore(nextCats, `✅ "${dishName}" menu madhe add zali.`);
+    });
+
+    // Admin JSON Import / Export
+    if (isAdmin) {
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        jsonInput.value = JSON.stringify({ categories: currentCategories }, null, 2);
+      });
+
+      document.getElementById("btnImportJson").addEventListener("click", () => {
+        const raw = jsonInput.value.trim();
+        if (!raw) {
+          showBanner("Krupaya JSON paste kara.", "error");
           return;
         }
-
-        pausedUnitsList.innerHTML = "";
-        paused.forEach((u) => {
-          const isSpam = u.reason === "spam";
-          const row = document.createElement("div");
-          row.className = `paused-item ${isSpam ? "spam" : "manual"}`;
-          row.innerHTML = `
-            <span>${isSpam ? "⚠️ Spam Detected / Paused" : "⛔ Manually Paused"}: ${u.unitLabel || u.table}</span>
-            <button class="btn-unlock-sm">ON / Unlock</button>
-          `;
-          row.querySelector("button").addEventListener("click", () => {
-            setUnitStatus(u.serviceMode || "table", String(u.table), true);
-          });
-          pausedUnitsList.appendChild(row);
-        });
-      },
-      (err) => {
-        showBanner(`❌ टेबल स्टेटस लोड होताना त्रुटी: ${err.message}`, "error");
-      }
-    );
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.categories)) {
+            throw new Error('JSON madhe "categories" array asne garjeche ahe.');
+          }
+          saveMenuToFirestore(parsed.categories, "✅ Menu JSON successfully publish zala!");
+        } catch (err) {
+          showBanner(`❌ Invalid JSON: ${err.message}`, "error");
+        }
+      });
+    }
   </script>
 </body>
 </html>
