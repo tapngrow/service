@@ -263,6 +263,7 @@
       color: #fff;
     }
     .unit-pill.room { background: #0369a1; }
+    .unit-pill.cafe { background: #b45309; }
     .status-badge {
       font-size: 11px;
       font-weight: 800;
@@ -573,10 +574,10 @@
       <div class="panel">
         <h2>➕ Add New Dish</h2>
         <div class="form-grid">
-          <input id="addCat" type="text" placeholder="Category (e.g. Starters)" class="full" />
-          <input id="addName" type="text" placeholder="Dish Name" class="full" />
+          <input id="addCat" type="text" placeholder="Category (e.g. Coffee, Starters)" class="full" />
+          <input id="addName" type="text" placeholder="Dish / Drink Name" class="full" />
           <input id="addPrice" type="number" placeholder="Price / Full ₹" />
-          <input id="addHalfPrice" type="number" placeholder="Half ₹ (Optional)" />
+          <input id="addHalfPrice" type="number" placeholder="Half / Small ₹ (Optional)" />
           <select id="addVeg" class="full">
             <option value="true">🟢 Veg</option>
             <option value="false">🔴 Non-Veg</option>
@@ -605,7 +606,7 @@
         <p style="font-size:12px;color:#475569;margin-bottom:8px;">
           AI tool मधून बनवलेला मेनू JSON खाली पेस्ट करून <strong>Save &amp; Publish</strong> क्लिक करा. (ही पॅनल फक्त <code>&amp;admin=1</code> URL वर दिसते.)
         </p>
-        <textarea id="jsonInput" class="json-box" placeholder='{"categories": [{"name": "Starters", "items": [{"name": "Paneer Chilli", "price": 220, "halfPrice": null, "veg": true, "inStock": true}]}]}'></textarea>
+        <textarea id="jsonInput" class="json-box" placeholder='{"categories": [{"name": "Coffee", "items": [{"name": "Cold Coffee", "price": 90, "halfPrice": null, "veg": true, "inStock": true}]}]}'></textarea>
         <div class="ctrl-row">
           <button id="btnImportJson" class="btn-primary" style="flex:1;">🚀 Save &amp; Publish JSON</button>
           <button id="btnExportJson" class="clear-btn">Load Current JSON</button>
@@ -631,8 +632,8 @@
     if (!hotelId || !client) {
       document.getElementById("appRoot").innerHTML = `
         <div class="invalid-box">
-          <h2>⚠️ वैध हॉटेल लिंक नाही</h2>
-          <p>कृपया तुमच्या हॉटेलची बरोबर Manager URL वापरा.<br/>उदा.: <strong>?hotel=तुमचे-हॉटेल-नाव</strong></p>
+          <h2>⚠️ वैध लिंक नाही</h2>
+          <p>कृपया तुमच्या हॉटेल/कॅफेची बरोबर Manager URL वापरा.<br/>उदा.: <strong>?hotel=तुमचे-नाव</strong></p>
         </div>
         <div class="footer">Powered by <span>Tap N Grow</span></div>
       `;
@@ -640,7 +641,7 @@
     }
 
     // Dynamic configuration from firebase-config.js
-    const clientType = (client.type || "table").toLowerCase(); // "table" | "room" | "both"
+    const clientType = (client.type || "table").toLowerCase(); // "table" | "room" | "both" | "cafe"
     const hasMenu = client.hasMenu === true;
 
     const hotelTitle = document.getElementById("hotelTitle");
@@ -661,7 +662,6 @@
     hotelTitle.textContent = `${client.name} – Manager Dashboard`;
     document.title = `${client.name} – Manager Dashboard`;
 
-    // Configure UI text & controls based on clientType
     let allActiveText = "✅ सध्या सर्व टेबल्स/रूम्स चालू आहेत.";
     let emptyUnitAlert = "कृपया Table / Room नंबर टाका.";
 
@@ -675,6 +675,16 @@
       hotelSubtitle.textContent = hasMenu
         ? "Live Table Requests, Control & Digital Menu"
         : "Live Table Requests & Table Control";
+    } else if (clientType === "cafe") {
+      controlPanelTitle.textContent = "Cafe Table Control & Spam Alerts";
+      ctrlMode.value = "cafe";
+      ctrlMode.style.display = "none";
+      ctrlUnitNo.placeholder = "Table No. (e.g. 1, 2)";
+      allActiveText = "✅ सध्या सर्व कॅफे टेबल्स चालू आहेत.";
+      emptyUnitAlert = "कृपया Table नंबर टाका.";
+      hotelSubtitle.textContent = hasMenu
+        ? "Live Cafe Requests, Control & Digital Menu"
+        : "Live Cafe Requests & Table Control";
     } else if (clientType === "room") {
       controlPanelTitle.textContent = "Room Control & Spam Alerts";
       ctrlMode.value = "room";
@@ -686,7 +696,6 @@
         ? "Live Room Requests, Control & Digital Menu"
         : "Live Room Requests & Room Control";
     } else {
-      // clientType === "both"
       controlPanelTitle.textContent = "Table / Room Control & Spam Alerts";
       ctrlMode.value = "table";
       ctrlMode.style.display = "block";
@@ -698,7 +707,6 @@
         : "Live Service Requests & Table/Room Control";
     }
 
-    // Show Digital Menu tab only when hasMenu is true
     if (hasMenu) {
       mainTabs.classList.remove("hidden");
       document.getElementById("previewMenuLink").href = `./menu.html?hotel=${encodeURIComponent(hotelId)}`;
@@ -777,9 +785,9 @@
       });
     });
 
-    // Table / Room ON-OFF Control
+    // Table / Room / Cafe ON-OFF Control
     function getSelectedMode() {
-      if (clientType === "table" || clientType === "room") return clientType;
+      if (clientType === "table" || clientType === "room" || clientType === "cafe") return clientType;
       return ctrlMode.value;
     }
 
@@ -877,12 +885,15 @@
         const card = document.createElement("div");
         card.className = `req-card status-${req.status}`;
         const isRoom = req.serviceMode === "room";
+        const isCafe = req.serviceMode === "cafe";
         const unitText = req.unitLabel || `${isRoom ? "Room" : "Table"} ${req.table}`;
+        const pillEmoji = isRoom ? "🛏️" : (isCafe ? "☕" : "🪑");
+        const pillClass = isRoom ? "room" : (isCafe ? "cafe" : "");
         const countBadge = (req.count || 1) > 1 ? `<span class="count-tag">${req.count}x</span>` : "";
 
         card.innerHTML = `
           <div class="req-top">
-            <span class="unit-pill ${isRoom ? "room" : ""}">${isRoom ? "🛏️" : "🪑"} ${unitText}</span>
+            <span class="unit-pill ${pillClass}">${pillEmoji} ${unitText}</span>
             <span class="status-badge badge-${req.status}">${req.status}</span>
           </div>
           <div class="req-main">
