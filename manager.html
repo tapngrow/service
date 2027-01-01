@@ -13,7 +13,7 @@
       padding: 12px;
     }
     .container {
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -33,22 +33,10 @@
       gap: 10px;
       box-shadow: 0 10px 25px rgba(30, 27, 75, 0.2);
     }
-    .topbar-left h1 {
-      font-size: 19px;
-      font-weight: 800;
-      line-height: 1.25;
-    }
-    .topbar-left p {
-      font-size: 12.5px;
-      color: #dbeafe;
-      margin-top: 3px;
-    }
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .topbar-left h1 { font-size: 19px; font-weight: 800; line-height: 1.25; }
+    .topbar-left p { font-size: 12.5px; color: #dbeafe; margin-top: 3px; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
     .hotel-select {
       padding: 8px 10px;
       border-radius: 10px;
@@ -71,9 +59,28 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .sound-btn.active {
-      background: #16a34a;
-      border-color: #16a34a;
+    .sound-btn.active { background: #16a34a; border-color: #16a34a; }
+
+    /* Error / Info Banner */
+    .alert-banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .alert-banner.error {
+      display: block;
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #991b1b;
+    }
+    .alert-banner.info {
+      display: block;
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      color: #065f46;
     }
 
     /* Stats */
@@ -90,22 +97,13 @@
       border: 1px solid #e2e8f0;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
     }
-    .stat-num {
-      font-size: 22px;
-      font-weight: 800;
-      line-height: 1.1;
-    }
-    .stat-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #64748b;
-      margin-top: 4px;
-    }
+    .stat-num { font-size: 22px; font-weight: 800; line-height: 1.1; }
+    .stat-label { font-size: 11.5px; font-weight: 700; color: #64748b; margin-top: 4px; }
     .stat-pending .stat-num { color: #d97706; }
     .stat-accepted .stat-num { color: #2563eb; }
     .stat-completed .stat-num { color: #059669; }
 
-    /* Control Panel */
+    /* Panels */
     .panel {
       background: #fff;
       border: 1px solid #e2e8f0;
@@ -113,20 +111,10 @@
       padding: 14px;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
     }
-    .panel h2 {
-      font-size: 15px;
-      font-weight: 800;
-      color: #0f172a;
-      margin-bottom: 10px;
-    }
-    .ctrl-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .ctrl-row select,
-    .ctrl-row input {
+    .panel h2 { font-size: 15px; font-weight: 800; color: #0f172a; margin-bottom: 10px; }
+
+    .ctrl-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .ctrl-row select, .ctrl-row input {
       padding: 9px 10px;
       border-radius: 10px;
       border: 1.5px solid #cbd5e1;
@@ -147,19 +135,9 @@
     }
     .btn-on { background: #16a34a; }
     .btn-off { background: #dc2626; }
-    .ctrl-msg {
-      margin-top: 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #334155;
-      min-height: 16px;
-    }
-    .paused-list {
-      margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .ctrl-msg { margin-top: 8px; font-size: 12.5px; font-weight: 700; color: #334155; min-height: 16px; }
+
+    .paused-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
     .paused-item {
       display: flex;
       justify-content: space-between;
@@ -170,16 +148,8 @@
       font-size: 13px;
       font-weight: 700;
     }
-    .paused-item.spam {
-      background: #fef2f2;
-      border: 1.5px solid #fca5a5;
-      color: #991b1b;
-    }
-    .paused-item.manual {
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      color: #334155;
-    }
+    .paused-item.spam { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
+    .paused-item.manual { background: #f8fafc; border: 1.5px solid #cbd5e1; color: #334155; }
     .btn-unlock-sm {
       padding: 6px 12px;
       border: none;
@@ -192,7 +162,7 @@
       flex-shrink: 0;
     }
 
-    /* Filter Tabs */
+    /* Filter Tabs & Clear Actions */
     .tabs-row {
       display: flex;
       justify-content: space-between;
@@ -201,11 +171,7 @@
       flex-wrap: wrap;
       margin-bottom: 10px;
     }
-    .tabs {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
     .tab-btn {
       padding: 7px 13px;
       border-radius: 999px;
@@ -216,28 +182,26 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .tab-btn.active {
-      background: #4338ca;
-      border-color: #4338ca;
-      color: #fff;
-    }
+    .tab-btn.active { background: #4338ca; border-color: #4338ca; color: #fff; }
+    .clear-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .clear-btn {
       padding: 6px 11px;
       border-radius: 8px;
       border: 1px solid #cbd5e1;
       background: #fff;
-      color: #64748b;
+      color: #475569;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
+    .clear-btn.danger {
+      border-color: #fca5a5;
+      background: #fef2f2;
+      color: #991b1b;
+    }
 
     /* Request Cards */
-    .req-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .req-list { display: flex; flex-direction: column; gap: 10px; }
     .req-card {
       border-radius: 16px;
       padding: 13px;
@@ -247,25 +211,11 @@
       flex-direction: column;
       gap: 8px;
     }
-    .req-card.status-pending {
-      border-color: #fcd34d;
-      background: #fffbeb;
-    }
-    .req-card.status-accepted {
-      border-color: #93c5fd;
-      background: #eff6ff;
-    }
-    .req-card.status-completed {
-      border-color: #a7f3d0;
-      background: #ecfdf5;
-      opacity: 0.88;
-    }
-    .req-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
+    .req-card.status-pending { border-color: #fcd34d; background: #fffbeb; }
+    .req-card.status-accepted { border-color: #93c5fd; background: #eff6ff; }
+    .req-card.status-completed { border-color: #a7f3d0; background: #ecfdf5; opacity: 0.9; }
+
+    .req-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .unit-pill {
       display: inline-flex;
       align-items: center;
@@ -289,18 +239,8 @@
     .badge-accepted { background: #dbeafe; color: #1e40af; }
     .badge-completed { background: #d1fae5; color: #065f46; }
 
-    .req-main {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .req-label {
-      font-size: 16px;
-      font-weight: 800;
-      color: #0f172a;
-    }
+    .req-main { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .req-label { font-size: 16px; font-weight: 800; color: #0f172a; }
     .count-tag {
       background: #dc2626;
       color: #fff;
@@ -310,17 +250,9 @@
       border-radius: 999px;
       margin-left: 6px;
     }
-    .req-time {
-      font-size: 12px;
-      font-weight: 600;
-      color: #64748b;
-    }
-    .req-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 2px;
-    }
+    .req-time { font-size: 12px; font-weight: 600; color: #64748b; }
+
+    .req-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
     .btn-act {
       padding: 8px 14px;
       border: none;
@@ -343,13 +275,7 @@
       border-radius: 14px;
       background: #f8fafc;
     }
-    .footer {
-      text-align: center;
-      font-size: 12px;
-      font-weight: 600;
-      color: #64748b;
-      padding: 4px 0 10px;
-    }
+    .footer { text-align: center; font-size: 12px; font-weight: 600; color: #64748b; padding: 4px 0 10px; }
     .footer span { color: #4f46e5; }
   </style>
 </head>
@@ -367,6 +293,9 @@
       </div>
     </div>
 
+    <!-- Error / Status Banner -->
+    <div id="alertBanner" class="alert-banner"></div>
+
     <!-- Stats -->
     <div class="stats-row">
       <div class="stat-card stat-pending">
@@ -383,7 +312,7 @@
       </div>
     </div>
 
-    <!-- Table / Room ON-OFF & Spam Alerts -->
+    <!-- Table / Room Control & Spam Alerts -->
     <div class="panel">
       <h2>Table / Room Control &amp; Spam Alerts</h2>
       <div class="ctrl-row">
@@ -408,7 +337,10 @@
           <button class="tab-btn" data-filter="accepted">Accepted</button>
           <button class="tab-btn" data-filter="completed">Completed</button>
         </div>
-        <button id="clearCompletedBtn" class="clear-btn">Clear Completed</button>
+        <div class="clear-actions">
+          <button id="clearCompletedBtn" class="clear-btn">Clear Completed</button>
+          <button id="clearAllBtn" class="clear-btn danger">Clear All</button>
+        </div>
       </div>
       <div id="requestsList" class="req-list">
         <div class="empty-state">रिक्वेस्ट लोड होत आहेत...</div>
@@ -435,6 +367,7 @@
     const hotelTitle = document.getElementById("hotelTitle");
     const hotelSelect = document.getElementById("hotelSelect");
     const soundToggle = document.getElementById("soundToggle");
+    const alertBanner = document.getElementById("alertBanner");
     const ctrlMode = document.getElementById("ctrlMode");
     const ctrlUnitNo = document.getElementById("ctrlUnitNo");
     const ctrlMsg = document.getElementById("ctrlMsg");
@@ -451,8 +384,20 @@
     let allRequests = [];
     let isFirstLoad = true;
     let prevPendingSignature = new Map();
+    let bannerTimer = null;
 
-    // Populate hotel selector dropdown
+    function showBanner(msg, type = "info") {
+      if (bannerTimer) clearTimeout(bannerTimer);
+      alertBanner.className = `alert-banner ${type}`;
+      alertBanner.textContent = msg;
+      if (type === "info") {
+        bannerTimer = setTimeout(() => {
+          alertBanner.className = "alert-banner";
+          alertBanner.textContent = "";
+        }, 4000);
+      }
+    }
+
     function setupHotelSelect() {
       hotelSelect.innerHTML = "";
       clientKeys.forEach((key) => {
@@ -476,11 +421,7 @@
       const name = CLIENTS[hotelId]?.name || hotelId.toUpperCase();
       hotelTitle.textContent = `${name} – Manager`;
       document.title = `${name} – Manager Dashboard`;
-      if (CLIENTS[hotelId]?.type === "room") {
-        ctrlMode.value = "room";
-      } else {
-        ctrlMode.value = "table";
-      }
+      ctrlMode.value = CLIENTS[hotelId]?.type === "room" ? "room" : "table";
     }
 
     hotelSelect.addEventListener("change", () => {
@@ -488,11 +429,12 @@
       const newUrl = `${window.location.pathname}?hotel=${encodeURIComponent(hotelId)}`;
       window.history.replaceState({}, "", newUrl);
       ctrlMsg.textContent = "";
+      alertBanner.className = "alert-banner";
       updateHeaderTitle();
       subscribeToHotel();
     });
 
-    // Sound Alert (Web Audio API - No external mp3 needed)
+    // Sound Alert
     let audioCtx = null;
     function playBeep() {
       if (!soundEnabled) return;
@@ -553,7 +495,7 @@
           : `⛔ ${unitLabel} OFF (Pause) केला आहे.`;
       } catch (err) {
         console.error("Unit status error:", err);
-        ctrlMsg.textContent = "❌ स्टेटस अपडेट करताना त्रुटी आली.";
+        showBanner(`❌ स्टेटस अपडेट होत नाही: ${err.message || "Permission denied"}`, "error");
       }
     }
 
@@ -564,7 +506,6 @@
       setUnitStatus(ctrlMode.value, ctrlUnitNo.value.trim(), false);
     });
 
-    // Format Time
     function formatTime(ts) {
       if (!ts) return "Just now";
       const date = ts.toDate ? ts.toDate() : new Date(ts);
@@ -576,14 +517,35 @@
       return ts.toMillis ? ts.toMillis() : new Date(ts).getTime();
     }
 
-    // Clear Completed Requests
+    // Clear Completed
     document.getElementById("clearCompletedBtn").addEventListener("click", async () => {
       const completed = allRequests.filter((r) => r.status === "completed");
-      if (completed.length === 0) return;
+      if (completed.length === 0) {
+        showBanner("साफ करण्यासाठी Completed रिक्वेस्ट नाहीत.", "info");
+        return;
+      }
       try {
         await Promise.all(completed.map((r) => deleteDoc(doc(db, "service_requests", r.id))));
+        showBanner(`✅ ${completed.length} Completed रिक्वेस्ट काढून टाकल्या.`, "info");
       } catch (err) {
         console.error("Clear completed error:", err);
+        showBanner(`❌ डिलीट करता आले नाही: ${err.message || "Firestore permission तपासा"}`, "error");
+      }
+    });
+
+    // Clear All Requests (for testing / reset)
+    document.getElementById("clearAllBtn").addEventListener("click", async () => {
+      if (allRequests.length === 0) {
+        showBanner("सध्या कोणत्याही रिक्वेस्ट नाहीत.", "info");
+        return;
+      }
+      if (!confirm(`तुम्हाला खात्री आहे का? एकूण ${allRequests.length} रिक्वेस्ट कायमच्या डिलीट होतील.`)) return;
+      try {
+        await Promise.all(allRequests.map((r) => deleteDoc(doc(db, "service_requests", r.id))));
+        showBanner(`✅ सर्व ${allRequests.length} रिक्वेस्ट डिलीट केल्या.`, "info");
+      } catch (err) {
+        console.error("Clear all error:", err);
+        showBanner(`❌ सर्व रिक्वेस्ट डिलीट करता आल्या नाहीत: ${err.message || "Firestore Rules मध्ये delete परवानगी आहे का ते तपासा"}`, "error");
       }
     });
 
@@ -631,28 +593,40 @@
 
         const acceptBtn = card.querySelector('[data-action="accept"]');
         if (acceptBtn) {
-          acceptBtn.addEventListener("click", () => {
-            updateDoc(doc(db, "service_requests", req.id), {
-              status: "accepted",
-              updatedAt: serverTimestamp()
-            });
+          acceptBtn.addEventListener("click", async () => {
+            try {
+              await updateDoc(doc(db, "service_requests", req.id), {
+                status: "accepted",
+                updatedAt: serverTimestamp()
+              });
+            } catch (err) {
+              showBanner(`❌ Accept करता आले नाही: ${err.message}`, "error");
+            }
           });
         }
 
         const completeBtn = card.querySelector('[data-action="complete"]');
         if (completeBtn) {
-          completeBtn.addEventListener("click", () => {
-            updateDoc(doc(db, "service_requests", req.id), {
-              status: "completed",
-              updatedAt: serverTimestamp()
-            });
+          completeBtn.addEventListener("click", async () => {
+            try {
+              await updateDoc(doc(db, "service_requests", req.id), {
+                status: "completed",
+                updatedAt: serverTimestamp()
+              });
+            } catch (err) {
+              showBanner(`❌ Complete करता आले नाही: ${err.message}`, "error");
+            }
           });
         }
 
         const deleteBtn = card.querySelector('[data-action="delete"]');
         if (deleteBtn) {
-          deleteBtn.addEventListener("click", () => {
-            deleteDoc(doc(db, "service_requests", req.id));
+          deleteBtn.addEventListener("click", async () => {
+            try {
+              await deleteDoc(doc(db, "service_requests", req.id));
+            } catch (err) {
+              showBanner(`❌ डिलीट करता आले नाही: ${err.message}`, "error");
+            }
           });
         }
 
@@ -661,73 +635,89 @@
     }
 
     function subscribeToHotel() {
-      if (unsubRequests) unsubRequests();
-      if (unsubUnits) unsubUnits();
+      if (unsubRequests) { unsubRequests(); unsubRequests = null; }
+      if (unsubUnits) { unsubUnits(); unsubUnits = null; }
       isFirstLoad = true;
       prevPendingSignature = new Map();
 
       // 1. Live Service Requests
       const reqQ = query(collection(db, "service_requests"), where("hotelId", "==", hotelId));
-      unsubRequests = onSnapshot(reqQ, (snap) => {
-        const items = [];
-        const newPendingSig = new Map();
-        let shouldAlert = false;
+      unsubRequests = onSnapshot(
+        reqQ,
+        (snap) => {
+          const items = [];
+          const newPendingSig = new Map();
+          let shouldAlert = false;
 
-        snap.forEach((d) => {
-          const data = d.data();
-          const item = { id: d.id, ...data };
-          items.push(item);
+          snap.forEach((d) => {
+            const data = d.data();
+            items.push({ id: d.id, ...data });
 
-          if (data.status === "pending") {
-            const c = data.count || 1;
-            newPendingSig.set(d.id, c);
-            if (!isFirstLoad) {
-              if (!prevPendingSignature.has(d.id) || c > prevPendingSignature.get(d.id)) {
-                shouldAlert = true;
+            if (data.status === "pending") {
+              const c = data.count || 1;
+              newPendingSig.set(d.id, c);
+              if (!isFirstLoad) {
+                if (!prevPendingSignature.has(d.id) || c > prevPendingSignature.get(d.id)) {
+                  shouldAlert = true;
+                }
               }
             }
-          }
-        });
-
-        // नवीनतम रिक्वेस्ट सर्वात वरती (index error टाळण्यासाठी JS मध्ये sort)
-        items.sort((a, b) => getMillis(b.lastCalledAt || b.createdAt) - getMillis(a.lastCalledAt || a.createdAt));
-
-        allRequests = items;
-        prevPendingSignature = newPendingSig;
-        if (shouldAlert) playBeep();
-        isFirstLoad = false;
-        renderRequests();
-      });
-
-      // 2. Paused / Spam Detected Units
-      const statusQ = query(collection(db, "unit_status"), where("hotelId", "==", hotelId));
-      unsubUnits = onSnapshot(statusQ, (snap) => {
-        const paused = [];
-        snap.forEach((d) => {
-          const data = d.data();
-          if (data.active === false) paused.push(data);
-        });
-
-        if (paused.length === 0) {
-          pausedUnitsList.innerHTML = `<div style="font-size:12.5px;color:#059669;font-weight:700;">✅ सध्या सर्व टेबल्स/रूम्स चालू आहेत.</div>`;
-          return;
-        }
-
-        pausedUnitsList.innerHTML = "";
-        paused.forEach((u) => {
-          const isSpam = u.reason === "spam";
-          const row = document.createElement("div");
-          row.className = `paused-item ${isSpam ? "spam" : "manual"}`;
-          row.innerHTML = `
-            <span>${isSpam ? "⚠️ Spam Detected / Paused" : "⛔ Manually Paused"}: ${u.unitLabel || u.table}</span>
-            <button class="btn-unlock-sm">ON / Unlock</button>
-          `;
-          row.querySelector("button").addEventListener("click", () => {
-            setUnitStatus(u.serviceMode || "table", String(u.table), true);
           });
-          pausedUnitsList.appendChild(row);
-        });
-      });
+
+          items.sort((a, b) => getMillis(b.lastCalledAt || b.createdAt) - getMillis(a.lastCalledAt || a.createdAt));
+
+          allRequests = items;
+          prevPendingSignature = newPendingSig;
+          if (shouldAlert) playBeep();
+          isFirstLoad = false;
+          renderRequests();
+        },
+        (err) => {
+          console.error("Requests listener error:", err);
+          showBanner(`❌ रिक्वेस्ट लोड होताना त्रुटी: ${err.message}`, "error");
+        }
+      );
+
+      // 2. Paused / Spam Detected Units (with Auto-Expiry check)
+      const statusQ = query(collection(db, "unit_status"), where("hotelId", "==", hotelId));
+      unsubUnits = onSnapshot(
+        statusQ,
+        (snap) => {
+          const paused = [];
+          const now = Date.now();
+          snap.forEach((d) => {
+            const data = d.data();
+            const isExpiredSpam = data.reason === "spam" && data.pausedUntil && now > Number(data.pausedUntil);
+            if (data.active === false && !isExpiredSpam) {
+              paused.push(data);
+            }
+          });
+
+          if (paused.length === 0) {
+            pausedUnitsList.innerHTML = `<div style="font-size:12.5px;color:#059669;font-weight:700;">✅ सध्या सर्व टेबल्स/रूम्स चालू आहेत.</div>`;
+            return;
+          }
+
+          pausedUnitsList.innerHTML = "";
+          paused.forEach((u) => {
+            const isSpam = u.reason === "spam";
+            const row = document.createElement("div");
+            row.className = `paused-item ${isSpam ? "spam" : "manual"}`;
+            row.innerHTML = `
+              <span>${isSpam ? "⚠️ Spam Detected / Paused" : "⛔ Manually Paused"}: ${u.unitLabel || u.table}</span>
+              <button class="btn-unlock-sm">ON / Unlock</button>
+            `;
+            row.querySelector("button").addEventListener("click", () => {
+              setUnitStatus(u.serviceMode || "table", String(u.table), true);
+            });
+            pausedUnitsList.appendChild(row);
+          });
+        },
+        (err) => {
+          console.error("Unit status listener error:", err);
+          showBanner(`❌ टेबल स्टेटस लोड होताना त्रुटी: ${err.message}`, "error");
+        }
+      );
     }
 
     setupHotelSelect();
