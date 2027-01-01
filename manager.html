@@ -3,613 +3,252 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Manager Dashboard – Tap N Grow</title>
+  <title>Digital Menu</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-    html, body {
-      width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
-    }
     body {
       min-height: 100vh;
       background: #f1f5f9;
       color: #0f172a;
-      padding: 10px;
+      display: flex;
+      justify-content: center;
     }
-    .container {
+    .app {
       width: 100%;
-      max-width: 740px;
-      margin: 0 auto;
+      max-width: 480px;
+      background: #fff;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      box-shadow: 0 0 30px rgba(15, 23, 42, 0.08);
     }
-
-    /* Header */
-    .topbar {
+    .header {
       background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 100%);
       color: #fff;
-      border-radius: 18px;
-      padding: 14px;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-top {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
       gap: 10px;
-      box-shadow: 0 10px 25px rgba(30, 27, 75, 0.2);
     }
-    .topbar-left { min-width: 0; flex: 1; }
-    .topbar-left h1 { font-size: 18px; font-weight: 800; line-height: 1.25; word-break: break-word; }
-    .topbar-left p { font-size: 12px; color: #dbeafe; margin-top: 3px; }
-    .sound-btn {
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+    .back-btn {
       background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
       color: #fff;
-      font-size: 12.5px;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
       font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
       flex-shrink: 0;
     }
-    .sound-btn.active { background: #16a34a; border-color: #16a34a; }
-
-    /* Main Mode Tabs */
-    .main-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: #e2e8f0;
-      padding: 5px;
-      border-radius: 14px;
-      width: 100%;
-    }
-    .main-tab-btn {
-      padding: 10px 6px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      color: #334155;
-      font-size: 13px;
+    .header-text { min-width: 0; }
+    .header h1 {
+      font-size: 18px;
       font-weight: 800;
-      cursor: pointer;
-      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .main-tab-btn.active {
-      background: #fff;
-      color: #1e1b4b;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    .header p {
+      font-size: 11.5px;
+      color: #dbeafe;
+      margin-top: 1px;
     }
-    .section-view { display: flex; flex-direction: column; gap: 12px; width: 100%; min-width: 0; }
-    .section-view.hidden { display: none; }
 
-    /* Error / Info Banner */
-    .alert-banner {
+    /* Sticky Filter Bar */
+    .filters {
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 11px 14px 9px;
+      position: sticky;
+      top: 68px;
+      z-index: 15;
       display: none;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.4;
-      word-break: break-word;
     }
-    .alert-banner.error {
-      display: block;
-      background: #fef2f2;
-      border: 1.5px solid #fca5a5;
-      color: #991b1b;
-    }
-    .alert-banner.info {
-      display: block;
-      background: #ecfdf5;
-      border: 1.5px solid #6ee7b7;
-      color: #065f46;
-    }
-
-    /* Stats */
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .stat-card {
-      background: #fff;
-      border-radius: 14px;
-      padding: 10px 6px;
-      text-align: center;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
-      min-width: 0;
-    }
-    .stat-num { font-size: 20px; font-weight: 800; line-height: 1.1; }
-    .stat-label { font-size: 11px; font-weight: 700; color: #64748b; margin-top: 4px; }
-    .stat-pending .stat-num { color: #d97706; }
-    .stat-accepted .stat-num { color: #2563eb; }
-    .stat-completed .stat-num { color: #059669; }
-
-    /* Panels */
-    .panel {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 12px;
-      width: 100%;
-      min-width: 0;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
-    }
-    .panel h2 { font-size: 15px; font-weight: 800; color: #0f172a; margin-bottom: 10px; }
-
-    .ctrl-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; width: 100%; }
-    .ctrl-row select, .ctrl-row input {
-      padding: 9px 10px;
-      border-radius: 10px;
-      border: 1.5px solid #cbd5e1;
-      font-size: 13.5px;
-      font-weight: 600;
-      outline: none;
-      background: #f8fafc;
-      min-width: 0;
-    }
-    .ctrl-row input[type="text"], .ctrl-row input[type="number"] { flex: 1; min-width: 90px; }
-    .btn-on, .btn-off, .btn-primary {
-      padding: 9px 14px;
-      border: none;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #fff;
-      cursor: pointer;
-    }
-    .btn-on { background: #16a34a; }
-    .btn-off { background: #dc2626; }
-    .btn-primary { background: #4338ca; }
-    .ctrl-msg { margin-top: 8px; font-size: 12.5px; font-weight: 700; color: #334155; min-height: 16px; }
-
-    .paused-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .paused-item {
+    .diet-row {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
       gap: 8px;
-      padding: 9px 10px;
-      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    .diet-btn {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .diet-btn.active-all { background: #1e1b4b; border-color: #1e1b4b; color: #fff; }
+    .diet-btn.active-veg { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    .diet-btn.active-nonveg { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    .dot-veg, .dot-nonveg {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-veg { background: #16a34a; }
+    .dot-nonveg { background: #dc2626; }
+
+    .cat-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .cat-row::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1.5px solid #e2e8f0;
+      background: #fff;
       font-size: 12.5px;
       font-weight: 700;
-    }
-    .paused-item.spam { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
-    .paused-item.manual { background: #f8fafc; border: 1.5px solid #cbd5e1; color: #334155; }
-    .btn-unlock-sm {
-      padding: 6px 12px;
-      border: none;
-      border-radius: 8px;
-      background: #16a34a;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 700;
+      color: #475569;
+      white-space: nowrap;
       cursor: pointer;
       flex-shrink: 0;
     }
+    .cat-btn.active { background: #4338ca; border-color: #4338ca; color: #fff; }
 
-    /* Filter Tabs & Clear Actions */
-    .tabs-row {
+    .menu-body { padding: 14px; flex: 1; }
+    .cat-section { margin-bottom: 20px; }
+    .cat-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #1e1b4b;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 2px solid #e2e8f0;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-      width: 100%;
     }
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 6px 12px;
+    .cat-count {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 2px 8px;
       border-radius: 999px;
-      border: 1.5px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
     }
-    .tab-btn.active { background: #4338ca; border-color: #4338ca; color: #fff; }
-    .clear-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .clear-btn {
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #475569;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .clear-btn.danger {
-      border-color: #fca5a5;
-      background: #fef2f2;
-      color: #991b1b;
-    }
-
-    /* Request Cards */
-    .req-list { display: flex; flex-direction: column; gap: 10px; }
-    .req-card {
-      border-radius: 14px;
-      padding: 12px;
-      border: 1.5px solid #e2e8f0;
-      background: #fff;
+    .item-row {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: 100%;
-    }
-    .req-card.status-pending { border-color: #fcd34d; background: #fffbeb; }
-    .req-card.status-accepted { border-color: #93c5fd; background: #eff6ff; }
-    .req-card.status-completed { border-color: #a7f3d0; background: #ecfdf5; opacity: 0.9; }
-
-    .req-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .unit-pill {
-      display: inline-flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      background: #1e1b4b;
-      color: #fff;
+      gap: 12px;
+      padding: 11px 4px;
+      border-bottom: 1px dashed #e2e8f0;
+      user-select: text;
     }
-    .unit-pill.room { background: #0369a1; }
-    .status-badge {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 999px;
-      text-transform: uppercase;
-    }
-    .badge-pending { background: #fef3c7; color: #92400e; }
-    .badge-accepted { background: #dbeafe; color: #1e40af; }
-    .badge-completed { background: #d1fae5; color: #065f46; }
-
-    .req-main { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .req-label { font-size: 15.5px; font-weight: 800; color: #0f172a; word-break: break-word; }
-    .count-tag {
-      background: #dc2626;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      margin-left: 6px;
-    }
-    .req-time { font-size: 11.5px; font-weight: 600; color: #64748b; }
-
-    .req-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
-    .btn-act {
-      padding: 8px 12px;
-      border: none;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-accept { background: #2563eb; color: #fff; }
-    .btn-complete { background: #16a34a; color: #fff; }
-    .btn-delete { background: #e2e8f0; color: #475569; margin-left: auto; }
-
-    /* Menu Manager Styles (Mobile Fit-to-Screen) */
-    .help-note {
-      font-size: 12px;
-      color: #475569;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin-bottom: 10px;
-      line-height: 1.45;
-    }
-    .menu-cat-block {
-      border: 1.5px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 10px;
-      margin-bottom: 10px;
-      background: #f8fafc;
-      width: 100%;
-      min-width: 0;
-    }
-    .menu-cat-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: #1e1b4b;
-      margin-bottom: 8px;
-    }
-    .menu-item-row {
+    .item-row:last-child { border-bottom: none; }
+    .item-row.oos { opacity: 0.5; }
+    .item-left {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 8px;
-      width: 100%;
+      align-items: center;
+      gap: 9px;
       min-width: 0;
     }
-    .menu-item-row:last-child { margin-bottom: 0; }
-    .menu-item-row.oos { opacity: 0.65; background: #fef2f2; border-color: #fecaca; }
-    .dish-info { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
-    .veg-dot {
-      width: 13px;
-      height: 13px;
+    .symbol {
+      width: 15px;
+      height: 15px;
       border-radius: 3px;
-      border: 1.5px solid #16a34a;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      border: 1.5px solid #16a34a;
     }
-    .veg-dot::after {
+    .symbol::after {
       content: "";
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: #16a34a;
     }
-    .veg-dot.nonveg { border-color: #dc2626; }
-    .veg-dot.nonveg::after { background: #dc2626; }
-    .dish-name { font-size: 13.5px; font-weight: 700; color: #0f172a; word-break: break-word; flex: 1; }
-    .dish-controls {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      width: 100%;
+    .symbol.nonveg { border-color: #dc2626; }
+    .symbol.nonveg::after { background: #dc2626; }
+
+    .item-name-wrap { min-width: 0; }
+    .item-name { font-size: 14.5px; font-weight: 600; color: #1e293b; line-height: 1.3; }
+    .oos-badge {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #991b1b;
+      background: #fee2e2;
+      padding: 2px 7px;
+      border-radius: 999px;
     }
-    .price-wrap {
-      display: flex;
-      align-items: center;
-      gap: 4px;
+    .item-price {
+      text-align: right;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .item-price small {
+      display: block;
       font-size: 11px;
       font-weight: 700;
       color: #64748b;
     }
-    .price-input {
-      width: 66px;
-      min-width: 0;
-      padding: 6px 6px;
-      border-radius: 8px;
-      border: 1.5px solid #cbd5e1;
-      font-size: 12.5px;
-      font-weight: 700;
+    .empty-msg {
       text-align: center;
-      background: #f8fafc;
-    }
-    .dish-btn-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-left: auto;
-    }
-    .btn-stock {
-      padding: 6px 10px;
-      border: none;
-      border-radius: 8px;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-      color: #fff;
-      white-space: nowrap;
-    }
-    .btn-stock.in { background: #16a34a; }
-    .btn-stock.out { background: #dc2626; }
-    .btn-del-sm {
-      padding: 6px 9px;
-      border: none;
-      border-radius: 8px;
-      background: #e2e8f0;
-      color: #475569;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-save-sm {
-      padding: 6px 10px;
-      border: none;
-      border-radius: 8px;
-      background: #2563eb;
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .json-box {
-      width: 100%;
-      min-height: 130px;
-      padding: 10px;
-      border-radius: 12px;
-      border: 1.5px solid #cbd5e1;
-      font-family: ui-monospace, SFMono-Regular, monospace;
-      font-size: 12px;
-      background: #f8fafc;
-      margin-bottom: 8px;
-      resize: vertical;
-    }
-    .form-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 8px;
-      margin-bottom: 8px;
-      width: 100%;
-    }
-    .form-grid input, .form-grid select {
-      width: 100%;
-      min-width: 0;
-      padding: 9px 10px;
-      border-radius: 10px;
-      border: 1.5px solid #cbd5e1;
-      font-size: 13.5px;
-      font-weight: 600;
-      background: #f8fafc;
-    }
-    .form-grid .full { grid-column: span 2; }
-
-    .empty-state {
-      text-align: center;
-      padding: 24px 12px;
+      padding: 40px 16px;
       color: #64748b;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 600;
-      border: 1.5px dashed #cbd5e1;
-      border-radius: 14px;
-      background: #f8fafc;
     }
-    .invalid-box {
-      background: #fff;
-      border: 1.5px solid #fca5a5;
-      border-radius: 18px;
-      padding: 28px 18px;
+    .footer {
       text-align: center;
-      color: #991b1b;
+      padding: 14px;
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+      border-top: 1px solid #f1f5f9;
     }
-    .invalid-box h2 { font-size: 18px; margin-bottom: 8px; }
-    .invalid-box p { font-size: 13.5px; color: #475569; line-height: 1.5; }
-    .footer { text-align: center; font-size: 12px; font-weight: 600; color: #64748b; padding: 4px 0 10px; }
     .footer span { color: #4f46e5; }
-
-    @media (min-width: 600px) {
-      .menu-item-row {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-      }
-      .dish-info { width: auto; flex: 1; }
-      .dish-controls { width: auto; }
-    }
-    @media (max-width: 480px) {
-      .ctrl-row .btn-on, .ctrl-row .btn-off { flex: 1; }
-      .dish-btn-group { width: 100%; justify-content: flex-end; margin-left: 0; }
-      .dish-btn-group .btn-save-sm,
-      .dish-btn-group .btn-stock { flex: 1; }
-    }
   </style>
 </head>
 <body>
-  <div class="container" id="appRoot">
-    <!-- Top Header -->
-    <div class="topbar">
-      <div class="topbar-left">
-        <h1 id="hotelTitle">Manager Dashboard</h1>
-        <p>Live Service Requests, Table Control &amp; Digital Menu</p>
-      </div>
-      <button id="soundToggle" class="sound-btn active">🔔 Sound ON</button>
-    </div>
-
-    <!-- Error / Status Banner -->
-    <div id="alertBanner" class="alert-banner"></div>
-
-    <!-- Main Section Tabs -->
-    <div class="main-tabs">
-      <button class="main-tab-btn active" data-section="requestsSection">📋 Service Requests</button>
-      <button class="main-tab-btn" data-section="menuSection">📖 Digital Menu</button>
-    </div>
-
-    <!-- SECTION 1: LIVE SERVICE REQUESTS -->
-    <div id="requestsSection" class="section-view">
-      <div class="stats-row">
-        <div class="stat-card stat-pending">
-          <div class="stat-num" id="statPending">0</div>
-          <div class="stat-label">Pending</div>
-        </div>
-        <div class="stat-card stat-accepted">
-          <div class="stat-num" id="statAccepted">0</div>
-          <div class="stat-label">In Progress</div>
-        </div>
-        <div class="stat-card stat-completed">
-          <div class="stat-num" id="statCompleted">0</div>
-          <div class="stat-label">Completed</div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>Table / Room Control &amp; Spam Alerts</h2>
-        <div class="ctrl-row">
-          <select id="ctrlMode">
-            <option value="table">Table</option>
-            <option value="room">Room</option>
-          </select>
-          <input id="ctrlUnitNo" type="text" placeholder="No. (e.g. 1, 101)" />
-          <button id="btnUnitOn" class="btn-on">ON / Unlock</button>
-          <button id="btnUnitOff" class="btn-off">OFF / Pause</button>
-        </div>
-        <div id="ctrlMsg" class="ctrl-msg"></div>
-        <div id="pausedUnitsList" class="paused-list"></div>
-      </div>
-
-      <div class="panel">
-        <div class="tabs-row">
-          <div class="tabs" id="filterTabs">
-            <button class="tab-btn active" data-filter="all">All</button>
-            <button class="tab-btn" data-filter="pending">Pending</button>
-            <button class="tab-btn" data-filter="accepted">Accepted</button>
-            <button class="tab-btn" data-filter="completed">Completed</button>
-          </div>
-          <div class="clear-actions">
-            <button id="clearCompletedBtn" class="clear-btn">Clear Completed</button>
-            <button id="clearAllBtn" class="clear-btn danger">Clear All</button>
-          </div>
-        </div>
-        <div id="requestsList" class="req-list">
-          <div class="empty-state">Requests load hot ahet...</div>
+  <div class="app">
+    <div class="header">
+      <div class="header-top">
+        <a id="backBtn" class="back-btn" href="./">← Back</a>
+        <div class="header-text">
+          <h1 id="hotelTitle">Menu Card</h1>
+          <p>फक्त मेनू पाहण्यासाठी (ऑर्डरसाठी वेटरला बोलवा)</p>
         </div>
       </div>
     </div>
 
-    <!-- SECTION 2: DIGITAL MENU MANAGER -->
-    <div id="menuSection" class="section-view hidden">
-      <!-- Quick Add Dish -->
-      <div class="panel">
-        <h2>➕ Add New Dish</h2>
-        <div class="form-grid">
-          <input id="addCat" type="text" placeholder="Category (e.g. Starters)" class="full" />
-          <input id="addName" type="text" placeholder="Dish Name" class="full" />
-          <input id="addPrice" type="number" placeholder="Price / Full ₹" />
-          <input id="addHalfPrice" type="number" placeholder="Half ₹ (Optional)" />
-          <select id="addVeg" class="full">
-            <option value="true">🟢 Veg</option>
-            <option value="false">🔴 Non-Veg</option>
-          </select>
-        </div>
-        <button id="btnAddDish" class="btn-primary" style="width:100%;">Add Dish to Menu</button>
+    <div class="filters" id="filtersBar">
+      <div class="diet-row" id="dietRow">
+        <button class="diet-btn active-all" data-diet="all">All</button>
+        <button class="diet-btn" data-diet="veg"><span class="dot-veg"></span> Veg</button>
+        <button class="diet-btn" data-diet="nonveg"><span class="dot-nonveg"></span> Non-Veg</button>
       </div>
+      <div class="cat-row" id="catRow"></div>
+    </div>
 
-      <!-- Menu Items List (Out of Stock & Quick Price Edit) -->
-      <div class="panel">
-        <div class="tabs-row">
-          <h2 style="margin-bottom:0;">Menu Items (ON/OFF &amp; Price)</h2>
-          <a id="previewMenuLink" href="#" target="_blank" class="clear-btn" style="text-decoration:none;">👁️ View Live Menu</a>
-        </div>
-        <div class="help-note">
-          इथे प्रत्येक डिशसमोरचे <strong>ON / OUT</strong> बटण दाबून ती डिश चालू किंवा Out of Stock करा. प्राईज बदलल्यानंतर <strong>Save</strong> दाबा.
-        </div>
-        <div id="menuItemsList">
-          <div class="empty-state">Menu load hot ahe...</div>
-        </div>
-      </div>
-
-      <!-- Admin-only JSON Import (visible only when URL has &admin=1) -->
-      <div class="panel" id="adminJsonPanel" style="display:none; border-color:#c7d2fe; background:#eef2ff;">
-        <h2 style="color:#3730a3;">⚙️ Admin: Import / Paste Menu JSON</h2>
-        <p style="font-size:12px;color:#475569;margin-bottom:8px;">
-          AI tool मधून बनवलेला मेनू JSON खाली पेस्ट करून <strong>Save &amp; Publish</strong> क्लिक करा. (ही पॅनल फक्त <code>&amp;admin=1</code> URL वर दिसते.)
-        </p>
-        <textarea id="jsonInput" class="json-box" placeholder='{"categories": [{"name": "Starters", "items": [{"name": "Paneer Chilli", "price": 220, "halfPrice": null, "veg": true, "inStock": true}]}]}'></textarea>
-        <div class="ctrl-row">
-          <button id="btnImportJson" class="btn-primary" style="flex:1;">🚀 Save &amp; Publish JSON</button>
-          <button id="btnExportJson" class="clear-btn">Load Current JSON</button>
-        </div>
-      </div>
+    <div class="menu-body" id="menuBody">
+      <div class="empty-msg">मेनू लोड होत आहे...</div>
     </div>
 
     <div class="footer">Powered by <span>Tap N Grow</span></div>
@@ -617,504 +256,187 @@
 
   <script type="module">
     import { db, CLIENTS } from "./firebase-config.js";
-    import {
-      collection, doc, setDoc, updateDoc, deleteDoc,
-      onSnapshot, query, where, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const params = new URLSearchParams(window.location.search);
-    const hotelId = (params.get("hotel") || "").toLowerCase().trim();
-    const isAdmin = params.get("admin") === "1";
-    const client = CLIENTS[hotelId];
+    const hotelId = (params.get("hotel") || "shree").toLowerCase().trim();
+    const client = CLIENTS[hotelId] || { name: "Menu Card" };
 
-    if (!hotelId || !client) {
-      document.getElementById("appRoot").innerHTML = `
-        <div class="invalid-box">
-          <h2>⚠️ वैध हॉटेल लिंक नाही</h2>
-          <p>कृपया तुमच्या हॉटेलची बरोबर Manager URL वापरा.<br/>उदा.: <strong>?hotel=तुमचे-हॉटेल-नाव</strong></p>
-        </div>
-        <div class="footer">Powered by <span>Tap N Grow</span></div>
-      `;
-      throw new Error("Invalid or missing hotel ID");
-    }
-
-    if (isAdmin) {
-      document.getElementById("adminJsonPanel").style.display = "block";
-    }
+    document.getElementById("backBtn").href = `./${window.location.search}`;
 
     const hotelTitle = document.getElementById("hotelTitle");
-    const soundToggle = document.getElementById("soundToggle");
-    const alertBanner = document.getElementById("alertBanner");
-    const ctrlMode = document.getElementById("ctrlMode");
-    const ctrlUnitNo = document.getElementById("ctrlUnitNo");
-    const ctrlMsg = document.getElementById("ctrlMsg");
-    const pausedUnitsList = document.getElementById("pausedUnitsList");
-    const requestsList = document.getElementById("requestsList");
-    const statPending = document.getElementById("statPending");
-    const statAccepted = document.getElementById("statAccepted");
-    const statCompleted = document.getElementById("statCompleted");
+    const filtersBar = document.getElementById("filtersBar");
+    const dietRow = document.getElementById("dietRow");
+    const catRow = document.getElementById("catRow");
+    const menuBody = document.getElementById("menuBody");
 
-    hotelTitle.textContent = `${client.name} – Manager`;
-    document.title = `${client.name} – Manager Dashboard`;
-    ctrlMode.value = client.type === "room" ? "room" : "table";
-    document.getElementById("previewMenuLink").href = `./menu.html?hotel=${encodeURIComponent(hotelId)}`;
+    hotelTitle.textContent = client.name || "Menu Card";
+    document.title = `${hotelTitle.textContent} – Menu`;
 
-    let currentFilter = "all";
-    let soundEnabled = true;
-    let allRequests = [];
-    let isFirstLoad = true;
-    let prevPendingSignature = new Map();
-    let bannerTimer = null;
+    let allItems = [];
+    let selectedDiet = "all";
+    let selectedCategory = "All";
 
-    function showBanner(msg, type = "info") {
-      if (bannerTimer) clearTimeout(bannerTimer);
-      alertBanner.className = `alert-banner ${type}`;
-      alertBanner.textContent = msg;
-      if (type === "info") {
-        bannerTimer = setTimeout(() => {
-          alertBanner.className = "alert-banner";
-          alertBanner.textContent = "";
-        }, 4000);
-      }
-    }
-
-    // Main Section Switch
-    document.querySelectorAll(".main-tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".main-tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const target = btn.dataset.section;
-        document.querySelectorAll(".section-view").forEach((sec) => {
-          sec.classList.toggle("hidden", sec.id !== target);
+    function normalizeFromCategories(categories) {
+      const flat = [];
+      categories.forEach((cat) => {
+        (cat.items || []).forEach((item) => {
+          flat.push({
+            name: item.name,
+            price: item.price,
+            halfPrice: item.halfPrice ?? null,
+            type: item.veg === false ? "nonveg" : "veg",
+            category: cat.name || "Other",
+            inStock: item.inStock !== false
+          });
         });
       });
-    });
-
-    // Sound Alert
-    let audioCtx = null;
-    function playBeep() {
-      if (!soundEnabled) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = 880;
-        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.35);
-      } catch {}
+      return flat;
     }
 
-    soundToggle.addEventListener("click", () => {
-      soundEnabled = !soundEnabled;
-      soundToggle.textContent = soundEnabled ? "🔔 Sound ON" : "🔕 Sound OFF";
-      soundToggle.classList.toggle("active", soundEnabled);
-      if (soundEnabled) playBeep();
-    });
+    function applyMenuItems(items, titleName) {
+      if (titleName) {
+        hotelTitle.textContent = titleName;
+        document.title = `${titleName} – Menu`;
+      }
 
-    // Filter Tabs
-    document.querySelectorAll("#filterTabs .tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#filterTabs .tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentFilter = btn.dataset.filter;
-        renderRequests();
+      if (!items || items.length === 0) {
+        filtersBar.style.display = "none";
+        menuBody.innerHTML = `<div class="empty-msg">या हॉटेलसाठी मेनू कार्ड अजून जोडलेले नाही.</div>`;
+        return;
+      }
+
+      allItems = items;
+      filtersBar.style.display = "block";
+
+      const hasNonVeg = allItems.some((i) => i.type === "nonveg");
+      const nonVegBtn = dietRow.querySelector('[data-diet="nonveg"]');
+      if (nonVegBtn) nonVegBtn.style.display = hasNonVeg ? "flex" : "none";
+
+      renderCategoryPills();
+      renderMenu();
+    }
+
+    function renderCategoryPills() {
+      const dietFiltered = selectedDiet === "all"
+        ? allItems
+        : allItems.filter((i) => i.type === selectedDiet);
+
+      const categories = ["All", ...new Set(dietFiltered.map((i) => i.category))];
+      if (!categories.includes(selectedCategory)) selectedCategory = "All";
+
+      catRow.innerHTML = "";
+      categories.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.className = `cat-btn${cat === selectedCategory ? " active" : ""}`;
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          selectedCategory = cat;
+          renderCategoryPills();
+          renderMenu();
+        });
+        catRow.appendChild(btn);
       });
-    });
-
-    // Table / Room ON-OFF Control
-    async function setUnitStatus(mode, unitNo, isActive) {
-      if (!unitNo) {
-        ctrlMsg.textContent = "कृपया Table / Room नंबर टाका.";
-        return;
-      }
-      const unitLabel = `${mode === "room" ? "Room" : "Table"} ${unitNo}`;
-      const docId = `${hotelId}_${mode}_${unitNo}`;
-      try {
-        await setDoc(doc(db, "unit_status", docId), {
-          hotelId,
-          serviceMode: mode,
-          table: unitNo,
-          unitLabel,
-          active: isActive,
-          reason: isActive ? "" : "manual",
-          pausedUntil: 0,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-
-        ctrlMsg.textContent = isActive
-          ? `✅ ${unitLabel} ON (Unlock) केला आहे.`
-          : `⛔ ${unitLabel} OFF (Pause) केला आहे.`;
-      } catch (err) {
-        showBanner(`❌ स्टेटस अपडेट होत नाही: ${err.message || "Permission denied"}`, "error");
-      }
     }
 
-    document.getElementById("btnUnitOn").addEventListener("click", () => {
-      setUnitStatus(ctrlMode.value, ctrlUnitNo.value.trim(), true);
-    });
-    document.getElementById("btnUnitOff").addEventListener("click", () => {
-      setUnitStatus(ctrlMode.value, ctrlUnitNo.value.trim(), false);
-    });
-
-    function formatTime(ts) {
-      if (!ts) return "Just now";
-      const date = ts.toDate ? ts.toDate() : new Date(ts);
-      return date.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-    }
-
-    function getMillis(ts) {
-      if (!ts) return Date.now();
-      return ts.toMillis ? ts.toMillis() : new Date(ts).getTime();
-    }
-
-    // Clear Completed
-    document.getElementById("clearCompletedBtn").addEventListener("click", async () => {
-      const completed = allRequests.filter((r) => r.status === "completed");
-      if (completed.length === 0) {
-        showBanner("साफ करण्यासाठी Completed रिक्वेस्ट नाहीत.", "info");
-        return;
-      }
-      try {
-        await Promise.all(completed.map((r) => deleteDoc(doc(db, "service_requests", r.id))));
-        showBanner(`✅ ${completed.length} Completed रिक्वेस्ट काढून टाकल्या.`, "info");
-      } catch (err) {
-        showBanner(`❌ डिलीट करता आले नाही: ${err.message}`, "error");
-      }
-    });
-
-    // Clear All Requests
-    document.getElementById("clearAllBtn").addEventListener("click", async () => {
-      if (allRequests.length === 0) {
-        showBanner("सध्या कोणत्याही रिक्वेस्ट नाहीत.", "info");
-        return;
-      }
-      if (!confirm(`तुम्हाला खात्री आहे का? एकूण ${allRequests.length} रिक्वेस्ट कायमच्या डिलीट होतील.`)) return;
-      try {
-        await Promise.all(allRequests.map((r) => deleteDoc(doc(db, "service_requests", r.id))));
-        showBanner(`✅ सर्व ${allRequests.length} रिक्वेस्ट डिलीट केल्या.`, "info");
-      } catch (err) {
-        showBanner(`❌ डिलीट करता आले नाही: ${err.message}`, "error");
-      }
-    });
-
-    function renderRequests() {
-      statPending.textContent = allRequests.filter((r) => r.status === "pending").length;
-      statAccepted.textContent = allRequests.filter((r) => r.status === "accepted").length;
-      statCompleted.textContent = allRequests.filter((r) => r.status === "completed").length;
-
-      const filtered = currentFilter === "all"
-        ? allRequests
-        : allRequests.filter((r) => r.status === currentFilter);
+    function renderMenu() {
+      let filtered = allItems;
+      if (selectedDiet !== "all") filtered = filtered.filter((i) => i.type === selectedDiet);
+      if (selectedCategory !== "All") filtered = filtered.filter((i) => i.category === selectedCategory);
 
       if (filtered.length === 0) {
-        requestsList.innerHTML = `<div class="empty-state">सध्या कोणतीही रिक्वेस्ट उपलब्ध नाही.</div>`;
+        menuBody.innerHTML = `<div class="empty-msg">या फिल्टरमध्ये कोणतेही पदार्थ उपलब्ध नाहीत.</div>`;
         return;
       }
 
-      requestsList.innerHTML = "";
-      filtered.forEach((req) => {
-        const card = document.createElement("div");
-        card.className = `req-card status-${req.status}`;
-        const isRoom = req.serviceMode === "room";
-        const unitText = req.unitLabel || `${isRoom ? "Room" : "Table"} ${req.table}`;
-        const countBadge = (req.count || 1) > 1 ? `<span class="count-tag">${req.count}x</span>` : "";
-
-        card.innerHTML = `
-          <div class="req-top">
-            <span class="unit-pill ${isRoom ? "room" : ""}">${isRoom ? "🛏️" : "🪑"} ${unitText}</span>
-            <span class="status-badge badge-${req.status}">${req.status}</span>
-          </div>
-          <div class="req-main">
-            <div class="req-label">${req.label || req.type}${countBadge}</div>
-            <div class="req-time">${formatTime(req.lastCalledAt || req.createdAt)}</div>
-          </div>
-          <div class="req-actions">
-            ${req.status === "pending" ? `<button class="btn-act btn-accept" data-action="accept">Accept</button>` : ""}
-            ${req.status !== "completed" ? `<button class="btn-act btn-complete" data-action="complete">Complete</button>` : ""}
-            <button class="btn-act btn-delete" data-action="delete">Delete</button>
-          </div>
-        `;
-
-        const acceptBtn = card.querySelector('[data-action="accept"]');
-        if (acceptBtn) {
-          acceptBtn.addEventListener("click", async () => {
-            try {
-              await updateDoc(doc(db, "service_requests", req.id), {
-                status: "accepted",
-                updatedAt: serverTimestamp()
-              });
-            } catch (err) {
-              showBanner(`❌ Accept करता आले नाही: ${err.message}`, "error");
-            }
-          });
-        }
-
-        const completeBtn = card.querySelector('[data-action="complete"]');
-        if (completeBtn) {
-          completeBtn.addEventListener("click", async () => {
-            try {
-              await updateDoc(doc(db, "service_requests", req.id), {
-                status: "completed",
-                updatedAt: serverTimestamp()
-              });
-            } catch (err) {
-              showBanner(`❌ Complete करता आले नाही: ${err.message}`, "error");
-            }
-          });
-        }
-
-        const deleteBtn = card.querySelector('[data-action="delete"]');
-        if (deleteBtn) {
-          deleteBtn.addEventListener("click", async () => {
-            try {
-              await deleteDoc(doc(db, "service_requests", req.id));
-            } catch (err) {
-              showBanner(`❌ डिलीट करता आले नाही: ${err.message}`, "error");
-            }
-          });
-        }
-
-        requestsList.appendChild(card);
-      });
-    }
-
-    // 1. Live Service Requests Listener
-    const reqQ = query(collection(db, "service_requests"), where("hotelId", "==", hotelId));
-    onSnapshot(reqQ, (snap) => {
-      const items = [];
-      const newPendingSig = new Map();
-      let shouldAlert = false;
-
-      snap.forEach((d) => {
-        const data = d.data();
-        items.push({ id: d.id, ...data });
-        if (data.status === "pending") {
-          const c = data.count || 1;
-          newPendingSig.set(d.id, c);
-          if (!isFirstLoad && (!prevPendingSignature.has(d.id) || c > prevPendingSignature.get(d.id))) {
-            shouldAlert = true;
-          }
-        }
+      const grouped = {};
+      filtered.forEach((item) => {
+        if (!grouped[item.category]) grouped[item.category] = [];
+        grouped[item.category].push(item);
       });
 
-      items.sort((a, b) => getMillis(b.lastCalledAt || b.createdAt) - getMillis(a.lastCalledAt || a.createdAt));
-      allRequests = items;
-      prevPendingSignature = newPendingSig;
-      if (shouldAlert) playBeep();
-      isFirstLoad = false;
-      renderRequests();
-    }, (err) => {
-      showBanner(`❌ रिक्वेस्ट लोड होताना त्रुटी: ${err.message}`, "error");
-    });
+      menuBody.innerHTML = "";
+      Object.keys(grouped).forEach((catName) => {
+        const section = document.createElement("div");
+        section.className = "cat-section";
 
-    // 2. Paused / Spam Units Listener
-    const statusQ = query(collection(db, "unit_status"), where("hotelId", "==", hotelId));
-    onSnapshot(statusQ, (snap) => {
-      const paused = [];
-      const now = Date.now();
-      snap.forEach((d) => {
-        const data = d.data();
-        const isExpiredSpam = data.reason === "spam" && data.pausedUntil && now > Number(data.pausedUntil);
-        if (data.active === false && !isExpiredSpam) paused.push(data);
-      });
-
-      if (paused.length === 0) {
-        pausedUnitsList.innerHTML = `<div style="font-size:12.5px;color:#059669;font-weight:700;">✅ सध्या सर्व टेबल्स/रूम्स चालू आहेत.</div>`;
-        return;
-      }
-
-      pausedUnitsList.innerHTML = "";
-      paused.forEach((u) => {
-        const isSpam = u.reason === "spam";
-        const row = document.createElement("div");
-        row.className = `paused-item ${isSpam ? "spam" : "manual"}`;
-        row.innerHTML = `
-          <span>${isSpam ? "⚠️ Spam Detected / Paused" : "⛔ Manually Paused"}: ${u.unitLabel || u.table}</span>
-          <button class="btn-unlock-sm">ON / Unlock</button>
-        `;
-        row.querySelector("button").addEventListener("click", () => {
-          setUnitStatus(u.serviceMode || "table", String(u.table), true);
-        });
-        pausedUnitsList.appendChild(row);
-      });
-    }, (err) => {
-      showBanner(`❌ टेबल स्टेटस लोड होताना त्रुटी: ${err.message}`, "error");
-    });
-
-    // =========================================================================
-    // 3. DIGITAL MENU MANAGER (Add Dish, Out of Stock, Price Edit, Admin JSON)
-    // =========================================================================
-    const menuDocRef = doc(db, "menus", hotelId);
-    const menuItemsList = document.getElementById("menuItemsList");
-    const jsonInput = document.getElementById("jsonInput");
-    let currentCategories = [];
-
-    async function saveMenuToFirestore(categories, successMsg) {
-      try {
-        await setDoc(menuDocRef, {
-          hotelId,
-          categories,
-          updatedAt: serverTimestamp()
-        });
-        showBanner(successMsg, "info");
-      } catch (err) {
-        showBanner(`❌ मेनू सेव्ह झाला नाही: ${err.message}`, "error");
-      }
-    }
-
-    function renderMenuManager() {
-      if (!currentCategories || currentCategories.length === 0) {
-        menuItemsList.innerHTML = `<div class="empty-state">अजून मेनू ॲड केलेला नाही. वरती Add Dish वापरा${isAdmin ? " किंवा खाली JSON इम्पोर्ट करा" : ""}.</div>`;
-        return;
-      }
-
-      menuItemsList.innerHTML = "";
-      currentCategories.forEach((cat, cIdx) => {
-        const block = document.createElement("div");
-        block.className = "menu-cat-block";
-        block.innerHTML = `<div class="menu-cat-title">${cat.name} (${(cat.items || []).length})</div>`;
-
-        (cat.items || []).forEach((item, iIdx) => {
-          const inStock = item.inStock !== false;
-          const row = document.createElement("div");
-          row.className = `menu-item-row${inStock ? "" : " oos"}`;
-
-          const halfHtml = item.halfPrice != null
-            ? `<label class="price-wrap">H ₹<input type="number" class="price-input" data-field="half" value="${item.halfPrice}" /></label>`
-            : "";
-
-          row.innerHTML = `
-            <div class="dish-info">
-              <span class="veg-dot ${item.veg === false ? "nonveg" : ""}"></span>
-              <span class="dish-name">${item.name}</span>
-            </div>
-            <div class="dish-controls">
-              <label class="price-wrap">₹<input type="number" class="price-input" data-field="price" value="${item.price ?? 0}" /></label>
-              ${halfHtml}
-              <div class="dish-btn-group">
-                <button class="btn-save-sm" data-action="save-price">Save</button>
-                <button class="btn-stock ${inStock ? "in" : "out"}" data-action="toggle-stock">
-                  ${inStock ? "ON" : "OUT"}
-                </button>
-                <button class="btn-del-sm" data-action="delete-dish">✕</button>
+        const rowsHtml = grouped[catName]
+          .map((item) => {
+            const priceHtml = item.halfPrice != null
+              ? `₹${item.price}<small>Half: ₹${item.halfPrice}</small>`
+              : `₹${item.price}`;
+            return `
+              <div class="item-row${item.inStock ? "" : " oos"}">
+                <div class="item-left">
+                  <span class="symbol ${item.type === "nonveg" ? "nonveg" : ""}" aria-label="${item.type}"></span>
+                  <div class="item-name-wrap">
+                    <div class="item-name">${item.name}</div>
+                    ${item.inStock ? "" : `<span class="oos-badge">Out of Stock</span>`}
+                  </div>
+                </div>
+                <div class="item-price">${priceHtml}</div>
               </div>
-            </div>
-          `;
+            `;
+          })
+          .join("");
 
-          row.querySelector('[data-action="save-price"]').addEventListener("click", () => {
-            const newPrice = Number(row.querySelector('[data-field="price"]').value);
-            const halfEl = row.querySelector('[data-field="half"]');
-            if (isNaN(newPrice) || newPrice < 0) {
-              showBanner("कृपया बरोबर प्राईज टाका.", "error");
-              return;
-            }
-            const nextCats = structuredClone(currentCategories);
-            nextCats[cIdx].items[iIdx].price = newPrice;
-            if (halfEl) {
-              const hv = Number(halfEl.value);
-              nextCats[cIdx].items[iIdx].halfPrice = isNaN(hv) ? null : hv;
-            }
-            saveMenuToFirestore(nextCats, `✅ "${item.name}" ची प्राईज अपडेट झाली.`);
-          });
-
-          row.querySelector('[data-action="toggle-stock"]').addEventListener("click", () => {
-            const nextCats = structuredClone(currentCategories);
-            nextCats[cIdx].items[iIdx].inStock = !inStock;
-            saveMenuToFirestore(
-              nextCats,
-              !inStock ? `✅ "${item.name}" पुन्हा ON (In Stock) केले.` : `⛔ "${item.name}" OUT (Out of Stock) केले.`
-            );
-          });
-
-          row.querySelector('[data-action="delete-dish"]').addEventListener("click", () => {
-            if (!confirm(`"${item.name}" मेनूमधून काढून टाकायची का?`)) return;
-            const nextCats = structuredClone(currentCategories);
-            nextCats[cIdx].items.splice(iIdx, 1);
-            if (nextCats[cIdx].items.length === 0) nextCats.splice(cIdx, 1);
-            saveMenuToFirestore(nextCats, `🗑️ "${item.name}" डिलीट केली.`);
-          });
-
-          block.appendChild(row);
-        });
-
-        menuItemsList.appendChild(block);
+        section.innerHTML = `
+          <div class="cat-title">
+            <span>${catName}</span>
+            <span class="cat-count">${grouped[catName].length}</span>
+          </div>
+          ${rowsHtml}
+        `;
+        menuBody.appendChild(section);
       });
     }
 
-    onSnapshot(menuDocRef, (snap) => {
-      if (snap.exists() && Array.isArray(snap.data().categories)) {
-        currentCategories = snap.data().categories;
-      } else {
-        currentCategories = [];
-      }
-      renderMenuManager();
-    }, (err) => {
-      showBanner(`❌ मेनू लोड होताना त्रुटी: ${err.message}`, "error");
+    const dietBtns = document.querySelectorAll(".diet-btn");
+    dietBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedDiet = btn.dataset.diet;
+        dietBtns.forEach((b) => b.classList.remove("active-all", "active-veg", "active-nonveg"));
+        if (selectedDiet === "all") btn.classList.add("active-all");
+        if (selectedDiet === "veg") btn.classList.add("active-veg");
+        if (selectedDiet === "nonveg") btn.classList.add("active-nonveg");
+        renderCategoryPills();
+        renderMenu();
+      });
     });
 
-    // Add New Dish
-    document.getElementById("btnAddDish").addEventListener("click", () => {
-      const catName = document.getElementById("addCat").value.trim();
-      const dishName = document.getElementById("addName").value.trim();
-      const priceVal = Number(document.getElementById("addPrice").value);
-      const halfRaw = document.getElementById("addHalfPrice").value.trim();
-      const isVeg = document.getElementById("addVeg").value === "true";
-
-      if (!catName || !dishName || isNaN(priceVal) || priceVal <= 0) {
-        showBanner("Category, Dish Name आणि वैध Price भरणे गरजेचे आहे.", "error");
-        return;
+    async function loadFallbackJson() {
+      try {
+        const res = await fetch(`./menus/${encodeURIComponent(hotelId)}.json`);
+        if (!res.ok) throw new Error("No static menu");
+        const data = await res.json();
+        const items = (data.items || []).map((i) => ({
+          name: i.name,
+          price: i.price,
+          halfPrice: i.halfPrice ?? null,
+          type: i.type === "nonveg" ? "nonveg" : "veg",
+          category: i.category || "Other",
+          inStock: i.inStock !== false
+        }));
+        applyMenuItems(items, data.name || client.name);
+      } catch {
+        applyMenuItems([], client.name);
       }
-
-      const newItem = {
-        name: dishName,
-        price: priceVal,
-        halfPrice: halfRaw ? Number(halfRaw) : null,
-        veg: isVeg,
-        inStock: true
-      };
-
-      const nextCats = structuredClone(currentCategories);
-      const existingCat = nextCats.find((c) => c.name.toLowerCase() === catName.toLowerCase());
-      if (existingCat) {
-        existingCat.items.push(newItem);
-      } else {
-        nextCats.push({ name: catName, items: [newItem] });
-      }
-
-      document.getElementById("addName").value = "";
-      document.getElementById("addPrice").value = "";
-      document.getElementById("addHalfPrice").value = "";
-      saveMenuToFirestore(nextCats, `✅ "${dishName}" मेनूमध्ये ॲड झाली.`);
-    });
-
-    // Admin JSON Import / Export
-    if (isAdmin) {
-      document.getElementById("btnExportJson").addEventListener("click", () => {
-        jsonInput.value = JSON.stringify({ categories: currentCategories }, null, 2);
-      });
-
-      document.getElementById("btnImportJson").addEventListener("click", () => {
-        const raw = jsonInput.value.trim();
-        if (!raw) {
-          showBanner("कृपया JSON पेस्ट करा.", "error");
-          return;
-        }
-        try {
-          const parsed = JSON.parse(raw);
-          if (!parsed || !Array.isArray(parsed.categories)) {
-            throw new Error('JSON मध्ये "categories" array असणे गरजेचे आहे.');
-          }
-          saveMenuToFirestore(parsed.categories, "✅ Menu JSON यशस्वीपणे publish झाला!");
-        } catch (err) {
-          showBanner(`❌ Invalid JSON: ${err.message}`, "error");
-        }
-      });
     }
+
+    // आधी Firebase मधून लाईव्ह मेनू लोड करा; नसल्यास जुन्या JSON फाईलमधून दाखवा
+    onSnapshot(
+      doc(db, "menus", hotelId),
+      (snap) => {
+        if (snap.exists() && Array.isArray(snap.data().categories) && snap.data().categories.length > 0) {
+          applyMenuItems(normalizeFromCategories(snap.data().categories), client.name);
+        } else {
+          loadFallbackJson();
+        }
+      },
+      () => {
+        loadFallbackJson();
+      }
+    );
   </script>
 </body>
 </html>
