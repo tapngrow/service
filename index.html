@@ -31,6 +31,26 @@
       flex-direction: column;
       box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
     }
+    .invalid-box {
+      padding: 36px 22px;
+      text-align: center;
+      color: #991b1b;
+    }
+    .invalid-box .icon {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+    .invalid-box h2 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #991b1b;
+    }
+    .invalid-box p {
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.5;
+    }
     .hero {
       background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 100%);
       color: #fff;
@@ -444,7 +464,7 @@
   </style>
 </head>
 <body>
-  <div class="card">
+  <div class="card" id="appCard">
     <div class="hero">
       <h1 id="hotelName">Welcome</h1>
       <p id="heroSub">Tap for instant service</p>
@@ -552,8 +572,22 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const params = new URLSearchParams(window.location.search);
-    const hotelId = (params.get("hotel") || "shree").toLowerCase();
-    const client = CLIENTS[hotelId] || { name: hotelId.toUpperCase(), type: "table", hasMenu: false, googleReviewUrl: "https://www.google.com", social: {}, wifi: {} };
+    const hotelId = (params.get("hotel") || "").toLowerCase().trim();
+    const client = CLIENTS[hotelId];
+
+    // Invalid or missing hotel ID check
+    if (!hotelId || !client) {
+      document.title = "Link Not Valid – Tap N Grow";
+      document.getElementById("appCard").innerHTML = `
+        <div class="invalid-box">
+          <div class="icon">⚠️</div>
+          <h2>Link Not Valid</h2>
+          <p>ही लिंक वैध नाही किंवा हॉटेलचे नाव चुकीचे आहे.<br/>कृपया बरोबर QR कोड पुन्हा स्कॅन करा.</p>
+        </div>
+        <div class="footer">Powered by <span>Tap N Grow</span></div>
+      `;
+      throw new Error("Invalid or missing hotel ID");
+    }
 
     const urlMode = (params.get("mode") || "").toLowerCase();
     const hasRoomParam = params.has("room");
