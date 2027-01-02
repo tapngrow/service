@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="mr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -44,7 +44,7 @@
       background: linear-gradient(135deg, #92400e 0%, #d97706 100%);
     }
     .hero h1 { font-size: 21px; font-weight: 800; line-height: 1.3; }
-    .hero p { font-size: 13px; color: #dbeafe; margin-top: 5px; }
+    .hero p { font-size: 13px; color: #dbeafe; margin-top: 5px; line-height: 1.35; }
     body.cafe-theme .hero p { color: #fef3c7; }
     .unit-badge {
       display: inline-flex;
@@ -447,7 +447,7 @@
   <div class="card">
     <div class="hero">
       <h1 id="hotelName">Welcome</h1>
-      <p id="heroSub">टॅप करा आणि त्वरित सेवा मिळवा</p>
+      <p id="heroSub">Tap for instant service</p>
       <div class="unit-badge" id="unitBadge">Table 1</div>
     </div>
 
@@ -572,10 +572,12 @@
     if (isRoomMode) document.body.classList.add("room-theme");
     if (isCafeMode) document.body.classList.add("cafe-theme");
 
+    // English-only Header
     document.getElementById("hotelName").textContent = client.name;
     document.getElementById("heroSub").textContent = isRoomMode
-      ? "रूम सर्व्हिससाठी खालील ऑप्शन निवडा"
-      : (isCafeMode ? "कॉफी, स्नॅक्स आणि सेवेसाठी टॅप करा" : "टॅप करा आणि त्वरित सेवा मिळवा");
+      ? "Choose an option below for room service"
+      : (isCafeMode ? "Tap for coffee, snacks & table service" : "Tap for instant service");
+
     const badgeEmoji = isRoomMode ? "🛏️" : (isCafeMode ? "☕" : "🪑");
     document.getElementById("unitBadge").textContent = `${badgeEmoji} ${unitLabel}`;
     document.title = `${client.name} – ${unitLabel}`;
