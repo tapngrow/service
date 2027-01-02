@@ -15,11 +15,11 @@ const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 
 // type: "table" | "room" | "both" | "cafe"
-// hasMenu: true असल्यास डिजिटल मेनू बटण आणि मॅनेजर डॅशबोर्डमध्ये मेनू टॅब दिसेल
-// physicalMenu: false ठेवल्यास रेस्टॉरंट/कॅफेमध्ये Physical Menu बटण लपवले जाईल
+// hasMenu: true to show digital menu button and manager menu tab
+// physicalMenu: false to hide Physical Menu button for restaurant/cafe
 export const CLIENTS = {
   spicegarden: {
-    name: "स्पाईस गार्डन रेस्टॉरंट",
+    name: "Spice Garden Restaurant",
     type: "table",
     hasMenu: true,
     googleReviewUrl: "https://www.google.com",
@@ -36,7 +36,7 @@ export const CLIENTS = {
   },
 
   saipalace: {
-    name: "साई पॅलेस हॉटेल",
+    name: "Sai Palace Hotel",
     type: "room",
     hasMenu: false,
     googleReviewUrl: "https://www.google.com",
@@ -53,7 +53,7 @@ export const CLIENTS = {
   },
 
   shree: {
-    name: "श्री फॅमिली रेस्टॉरंट",
+    name: "Shree Family Restaurant",
     type: "both",
     hasMenu: true,
     googleReviewUrl: "https://www.google.com",
@@ -70,7 +70,7 @@ export const CLIENTS = {
   },
 
   brewhouse: {
-    name: "ब्रू हाऊस कॅफे",
+    name: "Brew House Cafe",
     type: "cafe",
     hasMenu: true,
     googleReviewUrl: "https://www.google.com",
