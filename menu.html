@@ -256,7 +256,7 @@
 
   <script type="module">
     import { db, CLIENTS } from "./firebase-config.js";
-    import { doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const params = new URLSearchParams(window.location.search);
     const hotelId = (params.get("hotel") || "shree").toLowerCase().trim();
@@ -423,20 +423,21 @@
       }
     }
 
-    // आधी Firebase मधून लाईव्ह मेनू लोड करा; नसल्यास जुन्या JSON फाईलमधून दाखवा
-    onSnapshot(
-      doc(db, "menus", hotelId),
-      (snap) => {
+    // एकदाच Firebase मधून मेनू वाचणे (फक्त 1 Read प्रति पेज लोड); नसल्यास जुन्या JSON फाईलमधून दाखवा
+    async function loadMenu() {
+      try {
+        const snap = await getDoc(doc(db, "menus", hotelId));
         if (snap.exists() && Array.isArray(snap.data().categories) && snap.data().categories.length > 0) {
           applyMenuItems(normalizeFromCategories(snap.data().categories), client.name);
         } else {
-          loadFallbackJson();
+          await loadFallbackJson();
         }
-      },
-      () => {
-        loadFallbackJson();
+      } catch {
+        await loadFallbackJson();
       }
-    );
+    }
+
+    loadMenu();
   </script>
 </body>
 </html>
