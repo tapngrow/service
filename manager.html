@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Manager Dashboard – Tap N Grow</title>
 
+  <!-- Web App Manifest (App-like Full Screen Mode) -->
+  <link rel="manifest" id="appManifest" href="./manifest.json" />
+
   <!-- Home Screen Shortcut & Favicon (Tap N Grow Logo) -->
   <link rel="icon" type="image/png" href="./logo.png" />
   <link rel="shortcut icon" type="image/png" href="./logo.png" />
@@ -650,6 +653,31 @@
       `;
       throw new Error("Invalid or missing hotel ID");
     }
+
+    // Dynamic manifest so "Add to Home Screen" opens this exact hotel's URL
+    try {
+      const baseUrl = new URL("./", window.location.href).href;
+      const dynamicManifest = {
+        name: `${client.name} – Manager`,
+        short_name: "Tap N Grow",
+        start_url: window.location.href,
+        scope: baseUrl,
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#f1f5f9",
+        theme_color: "#3730a3",
+        icons: [
+          {
+            src: `${baseUrl}logo.png`,
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any maskable"
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(dynamicManifest)], { type: "application/manifest+json" });
+      document.getElementById("appManifest").setAttribute("href", URL.createObjectURL(blob));
+    } catch {}
 
     // Dynamic configuration from firebase-config.js
     const clientType = (client.type || "table").toLowerCase(); // "table" | "room" | "both" | "cafe"
